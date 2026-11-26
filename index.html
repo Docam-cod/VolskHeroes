@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вольск · Улицы героев — интерактивный квест</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#070d1f; --volga:#0e2a4a; --volga2:#123a63; --teal:#0b3550;
+  --chalk:#f3ead8; --paper:#f7f1e3; --paper2:#efe4cc; --ink:#1d2433; --ink2:#4a5468;
+  --gold:#ffcf4d; --gold2:#f2b632; --amber:#e8930c;
+  --red:#d63b2f; --crimson:#a31621;
+  --blue:#3fa9f5; --green:#3ecf8e; --danger:#e5484d; --info:#3fa9f5; --warn:#f2b632;
+  --line:#24365a; --card:#0f1b33; --card2:#132342;
+  --nav-h:64px;
+  --disp:'Russo One',system-ui,sans-serif;
+  --serif:'PT Serif',Georgia,serif;
+  --ui:'PT Sans',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--ui);color:var(--chalk);background:var(--night);min-height:100vh;overflow-x:hidden;line-height:1.55}
+::selection{background:var(--gold);color:var(--night)}
+*{scrollbar-width:thin;scrollbar-color:var(--gold2) var(--volga)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--volga);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold2),var(--amber));border-radius:8px;border:2px solid var(--volga)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--gold),var(--red))}
+.paper-scroll::-webkit-scrollbar-track{background:var(--paper2)}
+.paper-scroll::-webkit-scrollbar-thumb{border-color:var(--paper2)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.plane-track{position:fixed;top:14vh;left:-12vw;z-index:1;pointer-events:none;opacity:.55;animation:fly 30s linear infinite}
+.plane-track svg{width:74px;height:auto;filter:drop-shadow(0 0 6px rgba(63,169,245,.5))}
+@keyframes fly{0%{transform:translate(0,0) rotate(4deg)}45%{transform:translate(60vw,-6vh) rotate(-2deg)}100%{transform:translate(125vw,2vh) rotate(3deg)}}
+header{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;display:flex;align-items:center;gap:18px;padding:0 clamp(12px,3vw,30px);
+  background:rgba(7,13,31,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,var(--gold2) 30%,var(--red) 70%,transparent) 1}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--chalk);white-space:nowrap}
+.brand svg{width:26px;height:26px;flex:none}
+.brand b{font-family:var(--disp);font-size:15px;letter-spacing:.06em}
+.brand small{display:block;font-size:10px;color:var(--gold);letter-spacing:.22em;font-weight:700}
+nav.links{display:flex;gap:4px;margin-left:8px}
+nav.links a{color:#b9c6de;text-decoration:none;font-weight:700;font-size:14px;padding:8px 12px;border-radius:8px;position:relative;transition:color .2s,background .2s}
+nav.links a:hover{color:var(--gold);background:rgba(255,207,77,.08)}
+nav.links a.active{color:var(--gold)}
+nav.links a.active::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:2px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.score-chip{display:flex;align-items:center;gap:7px;font-family:var(--disp);font-size:14px;color:var(--gold);
+  background:linear-gradient(135deg,rgba(255,207,77,.14),rgba(214,59,47,.14));border:1px solid rgba(255,207,77,.4);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.score-chip svg{width:15px;height:15px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);cursor:pointer;background:var(--card);color:var(--chalk);display:grid;place-items:center;transition:.2s}
+.icon-btn:hover{border-color:var(--gold2);color:var(--gold);transform:translateY(-1px)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.off{color:#6b7891}
+.burger{display:none}
+main{position:relative;z-index:2}
+.screen{display:none;min-height:100vh;padding:calc(var(--nav-h) + 26px) clamp(14px,4vw,44px) 70px;scroll-margin-top:calc(var(--nav-h) + 10px)}
+.screen.active{display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.btn{font-family:var(--disp);font-size:15px;letter-spacing:.05em;cursor:pointer;border:none;border-radius:12px;padding:14px 26px;color:var(--night);
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;background:linear-gradient(120deg,var(--gold) 0%,var(--gold2) 45%,var(--amber) 100%);
+  box-shadow:0 6px 22px rgba(242,182,50,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .18s,box-shadow .18s,filter .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(242,182,50,.5);filter:saturate(1.15)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn svg{width:17px;height:17px}
+.btn.red{background:linear-gradient(120deg,#ff6a52,var(--red) 50%,var(--crimson));color:#fff;box-shadow:0 6px 22px rgba(214,59,47,.4)}
+.btn.red:hover{box-shadow:0 10px 30px rgba(214,59,47,.55)}
+.btn.ghost{background:transparent;color:var(--chalk);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--gold2);color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.btn.small{padding:9px 16px;font-size:13px;border-radius:9px}
+.btn.tiny{padding:6px 12px;font-size:11.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:progress;transform:none;filter:grayscale(.4)}
+#screen-home{display:none;position:relative;overflow:hidden}
+#screen-home.active{display:flex;flex-direction:column;justify-content:center}
+.home-inner{max-width:1180px;margin:0 auto;width:100%;position:relative;z-index:3}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3em;font-size:12px;color:var(--gold);
+  border:1px solid rgba(255,207,77,.45);padding:8px 16px;border-radius:999px;background:rgba(255,207,77,.07);animation:fadeUp .8s .1s both}
+.eyebrow svg{width:14px;height:14px}
+h1.home-title{font-family:var(--disp);font-size:clamp(42px,8.5vw,104px);line-height:1.02;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.01em;animation:fadeUp .8s .25s both}
+h1.home-title .l1{display:block;color:var(--chalk);text-shadow:0 4px 30px rgba(63,169,245,.35)}
+h1.home-title .l2{display:block;background:linear-gradient(95deg,var(--gold) 10%,#ff9d3c 45%,var(--red) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(214,59,47,.35))}
+.home-sub{max-width:640px;font-size:clamp(15px,2vw,18px);color:#c3cfe4;animation:fadeUp .8s .4s both}
+.home-sub b{color:var(--gold)}
+.home-cta{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 34px;animation:fadeUp .8s .55s both}
+.home-stats{display:flex;gap:clamp(14px,3vw,40px);flex-wrap:wrap;animation:fadeUp .8s .7s both}
+.stat{border-left:3px solid var(--red);padding-left:14px}
+.stat b{font-family:var(--disp);font-size:clamp(24px,3.4vw,38px);display:block;color:var(--gold)}
+.stat span{font-size:12.5px;color:#9fb0cc;letter-spacing:.08em;text-transform:uppercase}
+.hills{position:absolute;left:0;right:0;bottom:-2px;z-index:1;pointer-events:none;opacity:.9}
+.hills svg{width:100%;height:auto;display:block}
+.home-note{margin-top:26px;font-size:13px;color:#8fa1c0;animation:fadeUp .8s .85s both}
+.home-note a{color:var(--blue)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.sec-head{margin-bottom:24px}
+.sec-head .kicker{font-size:12px;font-weight:700;letter-spacing:.28em;color:var(--red);text-transform:uppercase}
+.sec-head h2{font-family:var(--disp);font-size:clamp(26px,4.4vw,44px);text-transform:uppercase;margin-top:6px;background:linear-gradient(92deg,var(--chalk),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-head p{color:#a9b8d4;max-width:760px;margin-top:8px}
+.map-panel{background:linear-gradient(160deg,var(--card) 0%,var(--card2) 60%,#0d2036 100%);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,2.5vw,26px);position:relative;overflow:hidden}
+.map-panel::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 200px at 85% -10%,rgba(63,169,245,.14),transparent),radial-gradient(500px 220px at 10% 110%,rgba(214,59,47,.12),transparent);pointer-events:none}
+.map-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px;position:relative}
+.map-top h3{font-family:var(--disp);font-size:18px;color:var(--chalk)}
+.keys-progress{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:#b9c6de}
+.keys-progress .bar{width:150px;height:8px;border-radius:6px;background:#1a2b4d;overflow:hidden}
+.keys-progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.map-svg{width:100%;height:auto;display:block;position:relative}
+.map-node{cursor:pointer}
+.map-node.locked{cursor:not-allowed}
+.map-node text{font-family:var(--ui)}
+.pulse-ring{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+.station-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin-top:18px}
+.st-card{background:linear-gradient(165deg,#122142,#0d1a33);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s}
+.st-card:hover{transform:translateY(-3px)}
+.st-card.open{border-color:rgba(255,207,77,.55);box-shadow:0 8px 26px rgba(242,182,50,.12)}
+.st-card.done{border-color:rgba(62,207,142,.5)}
+.st-card.locked{opacity:.62}
+.st-card .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-size:15px;background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--night)}
+.st-card.locked .num{background:#2a3a5e;color:#8fa1c0}
+.st-card.done .num{background:linear-gradient(135deg,var(--green),#1fa06a);color:#04120b}
+.st-card h4{font-family:var(--disp);font-size:15px;color:var(--chalk)}
+.st-card .hero{font-size:13px;color:#a9b8d4}
+.st-card .years{font-size:11.5px;color:#7e90b0;letter-spacing:.06em}
+.st-card .stars{color:var(--gold);font-size:14px;letter-spacing:2px}
+.st-card .status{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.st-card.open .status{color:var(--gold)}.st-card.done .status{color:var(--green)}.st-card.locked .status{color:#7e90b0}
+.st-card .btn{margin-top:auto;justify-content:center}
+.rules{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.rule{background:rgba(18,33,66,.6);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:#b9c6de}
+.rule b{color:var(--gold);display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.st-head{border-radius:20px;padding:clamp(18px,3vw,30px);position:relative;overflow:hidden;margin-bottom:18px;background:linear-gradient(120deg,var(--volga) 0%,var(--teal) 55%,#14304e 100%);border:1px solid var(--line)}
+.st-head::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,207,77,.22),transparent 70%);pointer-events:none}
+.st-head .tag{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+.st-head h2{font-family:var(--disp);font-size:clamp(24px,4vw,40px);text-transform:uppercase;margin:8px 0 4px;color:var(--chalk)}
+.st-head .hero-line{font-family:var(--serif);font-size:clamp(15px,2vw,19px);color:#d8e2f2}
+.st-head .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,207,77,.4);color:var(--gold);background:rgba(255,207,77,.08)}
+.chip.blue{border-color:rgba(63,169,245,.45);color:var(--blue);background:rgba(63,169,245,.08)}
+.chip.red{border-color:rgba(214,59,47,.5);color:#ff8d7d;background:rgba(214,59,47,.1)}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.step{flex:1;min-width:120px;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;cursor:pointer;background:var(--card);border:1px solid var(--line);color:#8fa1c0;font-size:12.5px;font-weight:700;transition:.2s;font-family:var(--ui)}
+.step .n{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-size:12px;background:#22345a;color:#9fb0cc}
+.step.current{border-color:var(--gold2);color:var(--gold);background:rgba(255,207,77,.08)}
+.step.current .n{background:linear-gradient(135deg,var(--gold),var(--amber));color:var(--night)}
+.step.done{color:var(--green);border-color:rgba(62,207,142,.4)}
+.step.done .n{background:var(--green);color:#04120b}
+.step.locked{opacity:.5;cursor:not-allowed}
+.stage-card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px);position:relative;animation:fadeUp .45s both}
+.stage-label{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+.stage-label svg{width:16px;height:16px}
+.stage-card h3{font-family:var(--disp);font-size:clamp(19px,2.6vw,26px);color:var(--chalk);margin-bottom:12px}
+.stage-foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.feedback{font-size:14px;font-weight:700;min-height:22px}
+.feedback.ok{color:var(--green)}.feedback.bad{color:var(--danger)}.feedback.info{color:var(--info)}
+.riddle-text{font-family:var(--serif);font-size:clamp(16px,2.2vw,20px);font-style:italic;color:#e8eef8;border-left:4px solid var(--gold2);padding:6px 0 6px 18px;margin-bottom:18px}
+.answer-row{display:flex;gap:10px;flex-wrap:wrap}
+.txt{flex:1;min-width:220px;background:#0a1428;border:1.5px solid var(--line);border-radius:12px;color:var(--chalk);padding:13px 16px;font-size:16px;font-family:var(--ui);outline:none;transition:.2s}
+.txt:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(255,207,77,.15)}
+.txt.err{border-color:var(--danger);animation:shake .35s}
+.hint-box{margin-top:14px;font-size:14px;color:var(--warn);background:rgba(242,182,50,.08);border:1px dashed rgba(242,182,50,.4);border-radius:10px;padding:10px 14px}
+.paper{background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--ink);border-radius:14px;padding:clamp(18px,3vw,28px);position:relative;box-shadow:0 14px 40px rgba(0,0,0,.45);font-family:var(--serif)}
+.paper::before{content:"";position:absolute;inset:8px;border:1px solid rgba(29,36,51,.22);border-radius:9px;pointer-events:none}
+.paper .stamp{position:absolute;top:14px;right:16px;transform:rotate(7deg);font-family:var(--disp);font-size:11px;letter-spacing:.18em;color:var(--crimson);border:2px solid var(--crimson);border-radius:6px;padding:5px 10px;opacity:.75}
+.paper h4{font-family:var(--disp);font-size:17px;color:var(--crimson);margin-bottom:10px;text-transform:uppercase}
+.paper .lead{font-size:16px;font-weight:700;margin-bottom:12px}
+.paper ul{list-style:none;display:grid;gap:9px;margin-bottom:14px}
+.paper ul li{padding-left:24px;position:relative;font-size:15px}
+.paper ul li::before{content:"★";position:absolute;left:0;top:0;color:var(--amber);font-size:13px}
+.paper .volsk{background:rgba(214,59,47,.08);border-left:4px solid var(--red);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14.5px}
+.paper .volsk b{color:var(--crimson)}
+.paper .awards{margin-top:12px;font-size:13.5px;color:var(--ink2)}
+.paper .awards b{color:var(--ink)}
+.quiz-q{background:#0a1428;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.quiz-q .qt{font-weight:700;font-size:15.5px;margin-bottom:12px;color:#e8eef8}
+.quiz-q .qt .qn{color:var(--gold);font-family:var(--disp);margin-right:8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:#101f3c;border:1.5px solid var(--line);color:#c3cfe4;border-radius:10px;padding:11px 14px;font-size:14px;font-family:var(--ui);cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--blue);color:#fff;transform:translateX(3px)}
+.opt .mark{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid #3a4f7c;display:grid;place-items:center;font-size:11px;margin-top:1px}
+.opt.correct{border-color:var(--green);background:rgba(62,207,142,.12);color:#d9f7ea}
+.opt.correct .mark{border-color:var(--green);background:var(--green);color:#04120b}
+.opt.spent{border-color:#4a2a33;background:rgba(229,72,77,.07);color:#8b7d86;opacity:.75}
+.opt.spent .mark{border-color:var(--danger);color:var(--danger)}
+.opt:disabled{cursor:default}
+.why{margin-top:10px;font-size:13.5px;color:var(--green);background:rgba(62,207,142,.07);border-radius:8px;padding:8px 12px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.task-instr{font-size:14.5px;color:#b9c6de;margin-bottom:16px}
+.order-assembled{min-height:56px;background:#0a1428;border:1.5px dashed rgba(255,207,77,.4);border-radius:12px;padding:12px 14px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.order-assembled .ph{color:#5f7093;font-size:13.5px;font-style:italic}
+.placed{background:linear-gradient(135deg,rgba(62,207,142,.2),rgba(62,207,142,.08));border:1px solid var(--green);color:#d9f7ea;border-radius:8px;padding:6px 10px;font-size:13.5px;display:inline-flex;gap:7px;align-items:center}
+.placed .pn{font-family:var(--disp);font-size:11px;color:var(--green)}
+.tiles{display:flex;flex-wrap:wrap;gap:9px}
+.tile{background:#101f3c;border:1.5px solid var(--line);color:#dbe4f4;border-radius:10px;padding:10px 14px;font-size:14px;cursor:pointer;font-family:var(--ui);transition:.15s}
+.tile:hover{border-color:var(--gold2);color:var(--gold);transform:translateY(-2px)}
+.tile.err{animation:shake .35s;border-color:var(--danger);color:#ffd7d8}
+.tile.word{font-family:var(--serif);font-weight:700;font-size:16px}
+.phrase-done{font-family:var(--serif);font-size:clamp(17px,2.4vw,22px);font-weight:700;color:var(--gold);text-align:center;padding:8px 0}
+.match-hint{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#b9c6de;background:#0a1428;border:1px dashed var(--line);border-radius:10px;padding:10px 13px;margin-bottom:12px}
+.match-hint b{color:var(--gold);font-family:var(--disp);font-size:15px}
+.match-hint.ready{border-color:rgba(62,207,142,.45);color:#d9f7ea;border-style:solid}
+.match-hint svg{width:16px;height:16px;flex:none;color:var(--gold)}
+.match-grid{display:grid;grid-template-columns:112px 1fr;gap:10px}
+.m-left,.m-right{border-radius:10px;padding:11px 12px;font-size:14px;cursor:pointer;transition:.15s;border:1.5px solid var(--line);font-family:var(--ui)}
+.m-left{background:#101f3c;color:var(--gold);font-family:var(--disp);font-size:19px;display:flex;align-items:center;justify-content:center;gap:6px}
+.m-right{background:#0a1428;color:#c3cfe4;text-align:left;display:flex;align-items:flex-start;gap:9px}
+.m-left:hover:not(:disabled),.m-right:hover:not(:disabled){border-color:var(--blue);transform:translateY(-1px)}
+.m-left.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,207,77,.2);background:#1a2540}
+.m-left.solved,.m-right.solved{border-color:var(--green);background:rgba(62,207,142,.12);color:#d9f7ea;cursor:default}
+.m-left .mk{width:14px;height:14px;color:var(--green);flex:none}
+.pair-badge{flex:none;font-family:var(--disp);font-size:12px;color:#04120b;background:var(--green);border-radius:6px;padding:2px 7px;margin-top:1px}
+.m-left:disabled,.m-right:disabled{cursor:default}
+.links-box{margin-top:16px;background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.links-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8fa1c0;margin-bottom:10px}
+.links-head b{color:var(--gold);font-family:var(--disp);letter-spacing:0;font-size:14px}
+.links-head .btn{margin-left:auto}
+.links-list{list-style:none;display:grid;gap:8px}
+.link-row{display:flex;align-items:center;gap:11px;background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.35);border-radius:10px;padding:9px 12px;animation:fadeUp .3s both}
+.link-row .ln{font-family:var(--disp);font-size:17px;color:var(--green);min-width:44px}
+.link-row .lt{font-size:13.5px;color:#d9f7ea;flex:1;min-width:150px}
+.links-empty{font-size:13px;color:#5f7093;font-style:italic}
+.links-note{margin-top:10px;font-size:12px;color:#7e90b0}
+.undo{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1.5px solid rgba(229,72,77,.5);color:#ff9c9f;border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:700;font-family:var(--ui);cursor:pointer;transition:.18s;white-space:nowrap}
+.undo:hover{background:rgba(229,72,77,.16);border-color:var(--danger);color:#fff;transform:translateY(-1px)}
+.undo svg{width:14px;height:14px}
+.choice-list{display:grid;gap:9px;margin-bottom:14px}
+.choice{display:flex;gap:11px;align-items:flex-start;text-align:left;background:#101f3c;border:1.5px solid var(--line);color:#c3cfe4;border-radius:11px;padding:12px 14px;font-size:14px;cursor:pointer;font-family:var(--ui);transition:.15s}
+.choice .box{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #3a4f7c;margin-top:1px;display:grid;place-items:center;font-size:12px}
+.choice.sel{border-color:var(--gold2);background:rgba(255,207,77,.08);color:#f4e9c8}
+.choice.sel .box{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.choice.bad{border-color:var(--danger);animation:shake .35s}
+.choice.good{border-color:var(--green);background:rgba(62,207,142,.12)}
+.cipher-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.c-cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.c-cell .code{font-family:var(--disp);font-size:17px;color:var(--blue)}
+.c-cell input{width:52px;height:56px;text-align:center;font-family:var(--disp);font-size:24px;text-transform:uppercase;background:#0a1428;border:1.5px solid var(--line);border-radius:10px;color:var(--gold);outline:none;transition:.2s}
+.c-cell input:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(255,207,77,.15)}
+.c-cell input.bad{border-color:var(--danger);animation:shake .35s}
+.c-cell input.good{border-color:var(--green);color:var(--green)}
+.alpha{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.alpha span{font-size:10.5px;color:#7e90b0;background:#0a1428;border:1px solid #1c2c50;border-radius:5px;padding:2px 5px}
+.alpha span b{color:#b9c6de}
+.key-card{background:linear-gradient(150deg,#2b1f07,#3a2a08 45%,#241a06);border:1.5px solid var(--gold2);border-radius:18px;padding:clamp(20px,3vw,32px);text-align:center;position:relative;overflow:hidden;animation:keyIn .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes keyIn{from{opacity:0;transform:scale(.85) rotate(-2deg)}to{opacity:1;transform:none}}
+.key-card::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 160px at 50% 0%,rgba(255,207,77,.25),transparent);pointer-events:none}
+.key-card .kl{font-size:12px;font-weight:700;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+.key-word{font-family:var(--disp);font-size:clamp(30px,6vw,54px);letter-spacing:.08em;margin:12px 0;background:linear-gradient(95deg,var(--gold),#fff3c4 50%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(255,207,77,.4))}
+.key-card p{font-family:var(--serif);color:#e9dcb8;max-width:640px;margin:0 auto 18px;font-size:15.5px}
+.key-seal{width:64px;height:64px;margin:0 auto 8px}
+.keys-ribbon{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.keys-ribbon span{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--gold);border:1px solid rgba(255,207,77,.4);border-radius:999px;padding:4px 12px;background:rgba(255,207,77,.07)}
+#screen-passport{background:#0a1226}
+.pass-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.table-scroll{overflow-x:auto;border-radius:16px;border:1px solid var(--line);background:var(--paper)}
+table.passport{border-collapse:collapse;width:100%;min-width:1280px;font-size:13px;color:var(--ink);font-family:var(--ui)}
+table.passport th{font-family:var(--disp);font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:left;background:linear-gradient(120deg,var(--crimson),var(--red));color:#fff;padding:12px 14px;position:sticky;top:0}
+table.passport td{border-top:1px solid rgba(29,36,51,.15);padding:13px 14px;vertical-align:top}
+table.passport tr:nth-child(even) td{background:rgba(29,36,51,.045)}
+table.passport td:first-child{position:sticky;left:0;background:var(--paper);min-width:170px;box-shadow:2px 0 0 rgba(29,36,51,.12)}
+table.passport tr:nth-child(even) td:first-child{background:#f1e8d4}
+table.passport .st-name{font-family:var(--disp);font-size:14px;color:var(--crimson)}
+table.passport .st-hero{font-weight:700;margin-top:4px}
+table.passport .st-years{color:var(--ink2);font-size:12px}
+table.passport .ans{color:#0c7a4d;font-weight:700}
+table.passport .kw{font-family:var(--disp);color:var(--crimson);font-size:14px;letter-spacing:.04em}
+table.passport ol,table.passport ul{padding-left:17px;display:grid;gap:5px}
+table.passport .mini{font-size:12px;color:var(--ink2)}
+.src-list{margin-top:16px;font-size:13px;color:#8fa1c0}
+.src-list a{color:var(--blue)}
+.ideas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.idea{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.idea:hover{transform:translateY(-4px);border-color:rgba(63,169,245,.5)}
+.idea .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--night);background:linear-gradient(90deg,var(--blue),#7fd0ff);border-radius:999px;padding:4px 11px;margin-bottom:10px}
+.idea:nth-child(2) .tag{background:linear-gradient(90deg,var(--gold),#ffe08a)}
+.idea:nth-child(3) .tag{background:linear-gradient(90deg,var(--green),#8fe9c3)}
+.idea:nth-child(4) .tag{background:linear-gradient(90deg,#ff8d7d,var(--red));color:#fff}
+.idea:nth-child(5) .tag{background:linear-gradient(90deg,#c792ea,#9d6bce);color:#fff}
+.idea:nth-child(6) .tag{background:linear-gradient(90deg,#ffd28f,var(--amber))}
+.idea h3{font-family:var(--disp);font-size:17px;color:var(--chalk);margin-bottom:8px}
+.idea p{font-size:13.5px;color:#b9c6de;margin-bottom:10px}
+.idea ul{list-style:none;display:grid;gap:6px}
+.idea ul li{font-size:13px;color:#9fb0cc;padding-left:18px;position:relative}
+.idea ul li::before{content:"▸";position:absolute;left:0;color:var(--gold)}
+.idea ul li b{color:#dbe4f4}
+.finale-hero{text-align:center;margin-bottom:26px}
+.flame-wrap{width:120px;height:150px;margin:0 auto;position:relative}
+.flame{transform-origin:50% 100%;animation:flick 1.6s ease-in-out infinite alternate}
+.flame.f2{animation-duration:1.1s;animation-delay:.2s}
+@keyframes flick{from{transform:scaleY(1) scaleX(1) skewX(0)}to{transform:scaleY(1.12) scaleX(.94) skewX(-3deg)}}
+.flame-glow{position:absolute;inset:-30px;background:radial-gradient(circle,rgba(255,157,60,.35),transparent 65%);animation:glowp 2.2s ease-in-out infinite alternate}
+@keyframes glowp{from{opacity:.6}to{opacity:1}}
+.finale-hero h2{font-family:var(--disp);font-size:clamp(28px,5vw,52px);text-transform:uppercase;margin-top:14px;background:linear-gradient(95deg,var(--gold),#fff3c4,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.finale-hero p{color:#b9c6de;max-width:620px;margin:10px auto 0}
+.diploma{max-width:760px;margin:0 auto}
+.diploma .paper{text-align:center;padding:clamp(24px,4vw,44px)}
+.diploma h3{font-family:var(--disp);font-size:clamp(22px,3.4vw,32px);color:var(--crimson);text-transform:uppercase;letter-spacing:.06em}
+.diploma .d-sub{font-size:14px;color:var(--ink2);margin:6px 0 18px}
+.diploma .d-name{font-family:var(--serif);font-size:clamp(22px,3vw,30px);font-weight:700;border-bottom:2px dotted var(--ink2);display:inline-block;min-width:260px;padding:0 14px 4px;margin-bottom:14px}
+.diploma .d-rank{font-family:var(--disp);font-size:19px;color:var(--amber);margin-bottom:14px}
+.diploma .d-stats{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin-bottom:16px}
+.diploma .d-stats div b{font-family:var(--disp);font-size:26px;color:var(--crimson);display:block}
+.diploma .d-stats div span{font-size:12px;color:var(--ink2)}
+.diploma .d-keys{font-size:13px;color:var(--ink2);margin-bottom:8px}
+.diploma .d-date{font-size:12.5px;color:var(--ink2)}
+.name-row{max-width:760px;margin:16px auto 0;display:flex;gap:10px;flex-wrap:wrap}
+.finale-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.dl-note{text-align:center;font-size:12.5px;color:#7e90b0;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:95;opacity:0;pointer-events:none;background:linear-gradient(120deg,#122142,#0d1a33);border:1px solid var(--gold2);color:var(--chalk);padding:13px 22px;border-radius:12px;font-size:14px;font-weight:700;max-width:90vw;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:.3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.ok{border-color:var(--green)}#toast.bad{border-color:var(--danger)}
+.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(4,8,18,.78);backdrop-filter:blur(4px);padding:14px}
+.modal.show{display:grid}
+.modal-card{background:linear-gradient(165deg,var(--card),var(--card2));border:1px solid var(--gold2);border-radius:18px;padding:26px;max-width:420px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.modal-card h3{font-family:var(--disp);font-size:19px;color:var(--gold);margin-bottom:10px}
+.modal-card p{font-size:14px;color:#b9c6de;margin-bottom:18px}
+.modal-card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal-card.wide{max-width:min(1000px,96vw);width:100%;text-align:left;max-height:92vh;display:flex;flex-direction:column}
+.modal-card.wide h3{display:flex;align-items:center;gap:10px}
+.modal-card.wide h3 svg{width:20px;height:20px;color:var(--gold)}
+.img-frame{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto;flex:1;min-height:120px}
+.img-frame img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.img-meta{font-size:12.5px;color:#8fa1c0;margin:10px 0 14px}
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s}
+[data-reveal].in{opacity:1;transform:none}
+footer{position:relative;z-index:2;text-align:center;font-size:12.5px;color:#66779a;padding:20px;border-top:1px solid #16233f}
+footer b{color:#9fb0cc}
+@media (max-width:860px){
+  nav.links{position:fixed;top:var(--nav-h);right:0;left:0;flex-direction:column;background:rgba(7,13,31,.97);padding:12px;border-bottom:1px solid var(--line);display:none}
+  nav.links.open{display:flex}
+  .burger{display:grid}
+  .brand small{display:none}
+  .score-chip{font-size:12px;padding:5px 9px}
+  .match-grid{grid-template-columns:86px 1fr}
+  .step{min-width:calc(50% - 8px)}
+}
+@media (max-width:560px){
+  .link-row{flex-wrap:wrap}
+  .link-row .undo{width:100%;justify-content:center}
+  .links-head .btn{margin-left:0;width:100%;justify-content:center}
+  .finale-actions .btn{width:100%;justify-content:center}
+  .modal-card.wide .row .btn{flex:1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  .plane-track{display:none}
+}
+@media print{
+  body{background:#fff !important;color:#000}
+  #sky,.grain,.plane-track,header,footer,#toast,.modal,.hills,.pass-actions{display:none !important}
+  .screen{display:none !important;padding:0;min-height:0}
+  body.print-passport #screen-passport{display:block !important}
+  body.print-passport .sec-head h2{color:#000;-webkit-text-fill-color:#000}
+  body.print-passport .sec-head p,body.print-passport .src-list{color:#333}
+  body.print-passport .table-scroll{overflow:visible;border:none}
+  body.print-passport table.passport{min-width:0;font-size:10px}
+  body.print-passport table.passport td:first-child{position:static}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.6l3.1 6.7 7.3.9-5.4 5 1.4 7.2L12 17.8l-6.4 3.6 1.4-7.2-5.4-5 7.3-.9z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5.5 5.5L20 6.5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><path fill="currentColor" d="M14.5 2a7.5 7.5 0 0 0-7.2 9.6L2 16.9V22h5.1l1.6-1.6v-2.2h2.2l1.5-1.5a7.5 7.5 0 1 0 2.1-14.7zm2.3 6.4a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8z"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.6v5.4l-2.3 1.6v1.6l3.5-1 3.5 1v-1.6l-2.3-1.6v-5.4z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15m-6-7l7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 12H5m6-7l-7 7 7 7"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 5L3 10l5 5M3 10h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M9.5 14.5l5-5M8 12l-2 2a3.5 3.5 0 0 0 5 5l2-2m3-5l2-2a3.5 3.5 0 0 0-5-5l-2 2"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9H3zm14.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM15 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9H3zm18.6 3l2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4z"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 5v5h5M4.5 10a8 8 0 1 1 1.6 6.5"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v4H7V3zm-3 6h16a2 2 0 0 1 2 2v6h-4v4H6v-4H2v-6a2 2 0 0 1 2-2zm4 7h8v4H8v-4z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v11m-5-4l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9.6l4.2-4.2 3.3 3.3 3-3L19 15.4V6H5zm3.5 2.2a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 2v12h11V5H6zm2 3h7v2H8V8zm0 4h7v2H8v-2z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path fill="currentColor" d="M5 2h2v20H5V2zm4 2h11l-2.5 4L20 12H9V4z"/></symbol>
+<symbol id="i-medal" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2h4l1.5 4L14 2h4l-3.2 7.2a6 6 0 1 1-5.6 0L7 2zm5 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 1.6l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.4 2.1-.3z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 2.6A4.4 4.4 0 1 0 12 16.4 4.4 4.4 0 0 0 12 7.6zm0 2.2a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4z"/></symbol>
+</defs></svg>
+
+<canvas id="sky"></canvas>
+<div class="grain"></div>
+<div class="plane-track"><svg viewBox="0 0 24 24" style="color:#8fb8e8"><use href="#i-plane"/></svg></div>
+
+<header>
+  <a class="brand" href="#home"><svg style="color:var(--gold)"><use href="#i-star"/></svg>
+    <span><b>ВОЛЬСК · УЛИЦЫ ГЕРОЕВ</b><small>ИНТЕРАКТИВНЫЙ КВЕСТ</small></span></a>
+  <nav class="links" id="navLinks">
+    <a href="#map" data-nav="map">Карта маршрута</a>
+    <a href="#passport" data-nav="passport">Паспорт квеста</a>
+    <a href="#ideas" data-nav="ideas">Идеи упаковки</a>
+  </nav>
+  <div class="nav-right">
+    <div class="score-chip" title="Очки маршрута"><svg><use href="#i-star"/></svg><span id="navScore">0</span>&nbsp;/&nbsp;200</div>
+    <button class="icon-btn" id="soundBtn" data-action="sound" title="Звук вкл/выкл" aria-pressed="true"><svg><use href="#i-sound"/></svg></button>
+    <button class="icon-btn" data-action="reset" title="Сбросить прогресс"><svg><use href="#i-reset"/></svg></button>
+    <button class="icon-btn burger" data-action="burger" title="Меню"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="screen" id="screen-home">
+    <div class="home-inner">
+      <span class="eyebrow"><svg><use href="#i-star"/></svg>ГОРОД-РОДИНА 126 ГЕРОЕВ · САРАТОВСКАЯ ОБЛАСТЬ</span>
+      <h1 class="home-title"><span class="l1">Улицы</span><span class="l2">героев</span></h1>
+      <p class="home-sub">Квест-маршрут по пяти улицам Вольска, названным в честь Героев Советского Союза — наших земляков.
+        На каждой станции: <b>загадка-вход → историческая справка → вопросы о подвиге → задание → ключ к следующей улице</b>.
+        Собери все 5 ключей и зажги Вечный огонь памяти.</p>
+      <div class="home-cta">
+        <button class="btn red" data-action="start"><svg><use href="#i-flag"/></svg>Начать маршрут</button>
+        <button class="btn ghost" data-action="continue" id="continueBtn" style="display:none"><svg><use href="#i-arrow"/></svg>Продолжить</button>
+        <a class="btn ghost" href="#passport"><svg><use href="#i-book"/></svg>Паспорт квеста (таблица)</a>
+      </div>
+      <div class="home-stats">
+        <div class="stat"><b>126</b><span>Героев связаны с Вольском</span></div>
+        <div class="stat"><b>22</b><span>улицы в честь Героев</span></div>
+        <div class="stat"><b>5</b><span>станций маршрута</span></div>
+        <div class="stat"><b>200</b><span>очков максимум</span></div>
+      </div>
+      <p class="home-note">Хронология подвигов: 1941 → 1944. Прогресс сохраняется в этом браузере. Для учителя — <a href="#passport">полная таблица станций</a> и <a href="#ideas">идеи цифровой упаковки</a>.</p>
+    </div>
+    <div class="hills"><svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path d="M0 140 Q180 70 340 120 T700 100 T1050 130 T1440 90 V220 H0 Z" fill="#0d1f3c" opacity=".85"/>
+      <path d="M0 175 Q240 120 480 160 T960 150 T1440 165 V220 H0 Z" fill="#f3ead8" opacity=".14"/>
+      <path d="M0 195 Q360 160 720 185 T1440 180 V220 H0 Z" fill="#123a63" opacity=".9"/>
+      <path d="M0 208 H1440 V220 H0 Z" fill="#3fa9f5" opacity=".18"/></svg></div>
+  </section>
+
+  <section class="screen" id="screen-map"><div class="wrap" id="mapWrap"></div></section>
+  <section class="screen" id="screen-station"><div class="wrap" id="stationWrap"></div></section>
+  <section class="screen" id="screen-passport"><div class="wrap" id="passportWrap"></div></section>
+  <section class="screen" id="screen-ideas"><div class="wrap" id="ideasWrap"></div></section>
+  <section class="screen" id="screen-finale"><div class="wrap" id="finaleWrap"></div></section>
+</main>
+
+<footer>Квест «Вольск · Улицы героев» · по материалам <b>warheroes.ru</b>, портала «Герои Отечества» (Саратовская обл.), газеты «Вольская жизнь» · для уроков краеведения</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal"><div class="modal-card">
+  <h3>Сбросить маршрут?</h3>
+  <p>Все ключи, очки, связи и ответы будут удалены. Начнёте с первой станции — улицы Талалихина.</p>
+  <div class="row"><button class="btn red small" data-action="reset-confirm">Да, сбросить</button>
+  <button class="btn ghost small" data-action="modal-close">Отмена</button></div>
+</div></div>
+
+<div class="modal" id="imgModal"><div class="modal-card wide">
+  <h3><svg><use href="#i-img"/></svg>Диплом готов к сохранению</h3>
+  <div class="img-meta" id="imgMeta">PNG · 2000 × 1414 px · подходит для печати A4 и отправки в чат</div>
+  <div class="img-frame paper-scroll"><img id="imgPreview" alt="Диплом хранителя памяти улиц героев Вольска"></div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn" data-action="diploma-save"><svg><use href="#i-dl"/></svg>Скачать PNG</button>
+    <button class="btn ghost" data-action="img-close">Закрыть</button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ============================ ДАННЫЕ ============================ */
+const STATIONS=[
+{
+  id:1,street:"улица Талалихина",short:"Талалихина",title:"Ночной таран",
+  hero:"Виктор Васильевич Талалихин",years:"1918–1941",
+  rank:"Младший лейтенант, замкомэска 177-го истребительного авиаполка ПВО",
+  event:"Ночь на 7 августа 1941 · Подольск, Подмосковье",
+  riddle:{text:"В ночь на 7 августа 1941 года над Подмосковьем у него кончились патроны — и лётчик превратил самолёт в снаряд. Улица в Вольске носит его фамилию, а гимназия — его имя. Кто он?",
+    answers:["талалихин"],label:"Талалихин",
+    hint:"Родился в селе Тепловка Вольского района, окончил вольскую школу №1. Его имя носит гимназия и дом-музей в Тепловке."},
+  history:{lead:"Один из первых в истории авиации ночных воздушных таранов — и совершил его вольчанин.",
+    facts:["Родился 18 сентября 1918 года в селе Тепловка Вольского уезда; в Вольске окончил школу-семилетку №1, жил на улице Ленина, 58.",
+      "Работал на Московском мясокомбинате, одновременно учился в аэроклубе; окончил Борисоглебское военное авиаучилище.",
+      "На советско-финской войне совершил 47 боевых вылетов, сбил 4 самолёта — орден Красной Звезды.",
+      "В ночь на 7 августа 1941 года на И-16 атаковал бомбардировщик He-111: подбил мотор, а когда кончились боеприпасы — таранил врага всей машиной и спасся на парашюте.",
+      "8 августа 1941 года присвоено звание Героя Советского Союза. Погиб в воздушном бою у Подольска 27 октября 1941 года."],
+    volsk:"В Вольске: улица Талалихина, гимназия имени Героя (бывшая школа №1), бюст и мемориальные доски; в Тепловке — дом-музей и улица его имени.",
+    awards:"Герой Советского Союза (08.08.1941) · орден Ленина · орден Красного Знамени · орден Красной Звезды"},
+  quiz:[
+    {q:"Какой самолёт таранил Талалихин в ночь на 7 августа 1941 года?",opts:["Ju-88 «Юнкерс»","He-111 «Хейнкель»","Me-109 «Мессершмитт»","Ju-87 «Штука»"],correct:1,
+     why:"Под Подольском он атаковал немецкий бомбардировщик «Хейнкель-111», прорывавшийся к Москве."},
+    {q:"Почему этот таран вошёл в историю как ночной?",opts:["Бой шёл в темноте — при отражении ночного налёта на Москву","Самолёт Талалихина был окрашен в чёрный цвет","Таран произошёл за Полярным кругом","Лётчик таранил наземную колонну ночью"],correct:0,
+     why:"Ночные тараны считались почти невозможными: в темноте трудно рассчитать сближение. Талалихин доказал, что это реально."},
+    {q:"Где родился Виктор Талалихин?",opts:["В Саратове","В Подольске","В селе Тепловка Вольского района","В Москве"],correct:2,
+     why:"Тепловка — село Вольского района; в Вольске он окончил школу-семилетку №1 (ныне гимназия его имени)."}],
+  task:{type:"order",title:"Хронология ночного боя",
+    instruction:"Нажимай карточки в правильном порядке — восстанови ход ночного боя 7 августа 1941 года.",
+    items:["Приказ командования: подняться в воздух на перехват бомбардировщиков","Атака с высоты 4800 м — подбит правый мотор «Хейнкеля»","Снижение до 2500 м: боеприпасы кончились","Винтом обрубить хвост врага — затем таран всей машиной","Затяжной прыжок: парашют раскрыт у самой земли"]},
+  key:{word:"ДУБОСЕКОВО",text:"Ключ-слово — железнодорожный разъезд под Волоколамском. Именно там 16 ноября 1941 года насмерть стояла группа панфиловцев во главе с политруком — уроженцем села Синодское Вольского уезда. Следующая станция — улица Клочкова.",next:"Открыть станцию 2 · улица Клочкова"}
+},
+{
+  id:2,street:"улица Клочкова",short:"Клочкова",title:"«Велика Россия…»",
+  hero:"Василий Георгиевич Клочков",years:"1911–1941",
+  rank:"Младший политрук, военком 4-й роты 1075-го стрелкового полка 316-й (панфиловской) дивизии",
+  event:"16 ноября 1941 · разъезд Дубосеково, Волоколамское направление",
+  riddle:{text:"«Велика Россия, а отступать некуда — позади Москва!» Эти слова сказал политрук у разъезда Дубосеково, стоявший насмерть во главе 28 бойцов. Он родился в селе Синодское Вольского уезда. Назовите фамилию.",
+    answers:["клочков"],label:"Клочков",hint:"Один из 28 героев-панфиловцев. Его именем названы улицы в Москве, Саратове и Вольске."},
+  history:{lead:"Политрук-панфиловец, чьи слова стали символом обороны Москвы.",
+    facts:["Родился 8 (21) марта 1911 года в селе Синодское Вольского уезда Саратовской губернии (ныне Воскресенский район).",
+      "В 1921 году, спасаясь от голода, семья уехала на Алтай; батрачил, был счетоводом и заведующим избой-читальней; жил в Пензе, Саратове, Алма-Ате.",
+      "В июле 1941 призван в 316-ю стрелковую дивизию генерала И. В. Панфилова; осенью сражался под Москвой на Волоколамском направлении.",
+      "16 ноября 1941 у разъезда Дубосеково группа истребителей танков (28 панфиловцев) отбила атаки врага, уничтожив 18 танков. Клочков погиб, бросившись со связкой гранат под танк.",
+      "21 июля 1942 года посмертно присвоено звание Героя Советского Союза."],
+    volsk:"Улица Клочкова есть в Вольске, Москве и Саратове; в родном Синодском установлен памятник политруку.",
+    awards:"Герой Советского Союза (21.07.1942, посмертно) · орден Ленина · два ордена Красного Знамени"},
+  quiz:[
+    {q:"Сколько танков уничтожила группа истребителей танков у разъезда Дубосеково?",opts:["8","18","28","316"],correct:1,
+     why:"18 танков. 28 — число бойцов, вошедших в историю как 28 панфиловцев; 316 — номер дивизии Панфилова."},
+    {q:"Кто произнёс слова «Велика Россия, а отступать некуда — позади Москва!»?",opts:["Генерал И. В. Панфилов","Лётчик В. В. Талалихин","Маршал Г. К. Жуков","Политрук В. Г. Клочков"],correct:3,
+     why:"Эти слова политрука Клочкова, обращённые к бойцам у Дубосеково, стали символом стойкости под Москвой."},
+    {q:"В каком селе Вольского уезда родился Василий Клочков?",opts:["Синодское","Черкасское","Тепловка","Покурлей"],correct:0,
+     why:"Синодское — родина Клочкова. Черкасское — родина Маресевой, Тепловка — Талалихина, Покурлей — Плеханова."}],
+  task:{type:"order",title:"Собери легендарную фразу",instruction:"Нажимай слова по порядку — собери фразу, сказанную политруком Клочковым у Дубосеково.",
+    items:["Велика","Россия,","а","отступать","некуда","—","позади","Москва!"],words:true},
+  key:{word:"СЕВЕРСКИЙ ДОНЕЦ",text:"Ключ-слово — река южнее Белгорода. В августе 1943 года её форсировала под огнём 20-летняя санинструктор из села Черкасское, работавшая на вольском заводе «Большевик». Следующая станция — улица Маресевой.",next:"Открыть станцию 3 · улица Маресевой"}
+},
+{
+  id:3,street:"улица Маресевой",short:"Маресевой",title:"64 спасённые жизни",
+  hero:"Зинаида Ивановна Маресева",years:"1923–1943",
+  rank:"Гвардии старший сержант медслужбы, санинструктор 214-го гв. стрелкового полка 73-й гв. Сталинградской дивизии",
+  event:"1–2 августа 1943 · Северский Донец, между сёлами Соломино и Топлинка",
+  riddle:{text:"Ей было двадцать. За двое суток она вынесла с поля боя 64 раненых, а когда бойцы дрогнули — подняла их в контратаку словами «Ни шагу назад!». Училась в фельдшерской школе в Вольске, работала на заводе «Большевик». Назовите фамилию санинструктора.",
+    answers:["маресева","маресе"],label:"Маресева",hint:"В её честь названы улица и новый сквер в Вольске, а также Вольское медицинское училище."},
+  history:{lead:"Девушка-санинструктор, спасшая 64 жизни и остановившая отступление целого подразделения.",
+    facts:["Родилась 20 июня 1923 года в селе Черкасское Вольского района; окончила семилетку и фельдшерско-акушерскую школу в Вольске.",
+      "Работала браковщицей шифера в лаборатории Вольского цементного завода «Большевик».",
+      "С ноября 1942 — под Сталинградом: медаль «За боевые заслуги». На Курской дуге (6–27 июля 1943) вынесла 38 раненых — орден Красной Звезды.",
+      "1–2 августа 1943 при форсировании Северского Донца вынесла с поля боя 64 раненых, 52 из них с оружием переправила через реку; подняла бойцов в контратаку — уничтожено более 150 гитлеровцев, захвачено 8 пулемётов и 2 миномёта.",
+      "Смертельно ранена осколком мины при переправе раненых на лодке; умерла 6 августа 1943 года. Похоронена в селе Пятницкое Белгородской области."],
+    volsk:"В Вольске: улица Маресевой, сквер её имени (2024), имя присвоено медицинскому училищу; она навечно зачислена в списки завода «Большевик».",
+    awards:"Герой Советского Союза (22.02.1944, посмертно) · орден Ленина · орден Красной Звезды · медаль «За боевые заслуги» · «За оборону Сталинграда»"},
+  quiz:[
+    {q:"Сколько раненых вынесла Зинаида Маресева с поля боя за двое суток на Северском Донце?",opts:["38","52","64","150"],correct:2,
+     why:"64 вынесла; 52 из них с оружием эвакуировала через реку; 38 — на Курской дуге; более 150 — гитлеровцы, уничтоженные в контратаке."},
+    {q:"Какую реку форсировал 214-й гвардейский полк в августе 1943 года?",opts:["Волгу","Северский Донец","Днепр","Вислу"],correct:1,
+     why:"Северский Донец южнее Белгорода, между сёлами Соломино и Топлинка."},
+    {q:"Где Маресева работала в Вольске до войны?",opts:["На телефонной станции","В школе №1","На мясокомбинате","На цементном заводе «Большевик»"],correct:3,
+     why:"Браковщицей шифера в лаборатории завода «Большевик»; она навечно зачислена в списки этого предприятия."}],
+  task:{type:"match",title:"Донесение в штаб: соедини числа и факты",
+    instruction:"Нажми число слева, затем соответствующий факт справа. Составленные связи можно отменить кнопкой «Отменить связь» — до получения ключа.",
+    pairs:[{left:"64",right:"раненых вынесла с поля боя за двое суток"},
+      {left:"52",right:"раненых с личным оружием эвакуировала через реку"},
+      {left:"38",right:"раненых вынесла в боях на Курской дуге"},
+      {left:"8",right:"пулемётов захвачено в контратаке, которую она повела"}]},
+  key:{word:"ДНЕПР",text:"Ключ-слово — великая река. Осенью 1943 года через Днепр под шквальным огнём строил переправу понтонёр из Вольска, бывший монтёр телефонной станции. Следующая станция — улица Егорова.",next:"Открыть станцию 4 · улица Егорова"}
+},
+{
+  id:4,street:"улица Егорова",short:"Егорова",title:"Переправа под огнём",
+  hero:"Сергей Владимирович Егоров",years:"1917–1944",
+  rank:"Старший лейтенант, командир понтонной роты 134-го отдельного моторизованного понтонно-мостового батальона",
+  event:"25 сентября – 25 октября 1943 · Днепр, Ржищевский район Киевской области",
+  riddle:{text:"Он не сбивал самолётов и не ходил в штурм — он строил мосты под огнём. Вольчанин, монтёр телефонной станции, командир понтонной роты. Его переправа через Днепр обеспечила наступление целых дивизий. Назовите фамилию.",
+    answers:["егоров"],label:"Егоров",hint:"Улица и мемориальная доска на стеле напротив школы №1. Погиб при переправе через Вислу у Сандомира."},
+  history:{lead:"Инженерный подвиг: переправа, которая не останавливалась ни на сутки.",
+    facts:["Родился в 1917 году в Вольске; окончил 7 классов, работал монтёром на телефонной станции. С 1938 в Красной Армии, в 1941 окончил Ленинградское военно-инженерное училище.",
+      "С июля 1942 на фронте: оборона под Воронежем, Курская битва, освобождение Украины и Польши.",
+      "25 сентября 1943 рота получила задачу обеспечить переправу через Днепр у сёл Балыка и Монастырёк. Снаряд повредил понтон, загорелся мотор — Егоров накрыл его плащ-палаткой и сбросил в воду, переправа пошла на вёслах.",
+      "Будучи контуженным, продолжал командовать; 3 октября бросился в ледяную воду и вернул сорванный паром.",
+      "За месяц рота переправила на правый берег две стрелковые и одну артиллерийскую дивизии, танковые бригады и артполки. Погиб 8 августа 1944 при переправе через Вислу у Сандомира."],
+    volsk:"В Вольске: улица Егорова и мемориальные доски, в том числе на памятной стеле напротив школы №1.",
+    awards:"Герой Советского Союза (10.01.1944) · орден Ленина · орден Отечественной войны I степени · орден Красной Звезды"},
+  quiz:[
+    {q:"Что сделал Егоров, когда снаряд повредил понтон и загорелся мотор?",opts:["Накрыл мотор плащ-палаткой и сбросил его в воду","Приказал всем прыгать за борт","Отбуксировал понтон к левому берегу","Стал ждать, пока огонь погаснет сам"],correct:0,
+     why:"Горящий мотор грозил взрывом бензобака. Егоров спас понтон и людей, после чего переправа продолжилась на вёслах."},
+    {q:"Что переправила рота Егорова на правый берег Днепра за месяц?",opts:["Только разведчиков на лодках","Две стрелковые и одну артиллерийскую дивизии, танковые бригады и артполки","Один понтон с ранеными","Ничего — переправа была сорвана"],correct:1,
+     why:"С 25 сентября по 25 октября 1943 — под непрерывным огнём артиллерии и ударами авиации, днём и ночью."},
+    {q:"Где погиб Сергей Егоров 8 августа 1944 года?",opts:["На Днепре у Ржищева","Под Сталинградом","При переправе через Вислу у Сандомира","В Берлине"],correct:2,
+     why:"Он погиб смертью храбрых при переправе войск 13-й армии через Вислу в районе Сандомира."}],
+  task:{type:"choice",title:"Решение командира переправы",
+    instruction:"Выбери ТРИ решения, которые принял командир роты Егоров на переправе через Днепр, и подтверди выбор.",
+    options:[{t:"Накрыть горящий мотор плащ-палаткой и сбросить в воду",ok:true},
+      {t:"Прекратить переправу и ждать рассвета",ok:false},
+      {t:"Перейти на вёсла и довести артиллерию до правого берега",ok:true},
+      {t:"Отвести повреждённый понтон назад и чинить в тылу",ok:false},
+      {t:"Броситься в ледяную воду и вернуть сорванный паром",ok:true},
+      {t:"Вызвать буксир и ждать помощи под обстрелом",ok:false}]},
+  key:{word:"КОРОСТЕНЬ",text:"Ключ-слово — город в Житомирской области. Над ним 1 июня 1944 года слесарь завода «Большевик», ставший лётчиком, совершил свой последний таран. Финальная станция — улица Полякова.",next:"Открыть станцию 5 · улица Полякова"}
+},
+{
+  id:5,street:"улица Полякова",short:"Полякова",title:"Последний таран",
+  hero:"Иван Матвеевич Поляков",years:"1919–1944",
+  rank:"Старший лейтенант, командир звена 907-го истребительного авиаполка ПВО",
+  event:"1 июня 1944 · Коростень, Житомирская область",
+  riddle:{text:"Слесарь завода «Большевик», ученик вольского аэроклуба. Когда кончились снаряды, он не ушёл — он ударил врага крылом, чтобы не увезли фотоплёнку с нашими секретами. Улица в Вольске и доска на Школе искусств хранят его имя. Назовите фамилию.",
+    answers:["поляков"],label:"Поляков",hint:"Таранил разведчик Ju-88 под Коростенем 1 июня 1944 года. Учился в школе, где сейчас Школа искусств."},
+  history:{lead:"Воздушный таран ради того, чтобы враг не увёз разведданные.",
+    facts:["Родился 11 сентября 1919 года в Вольске; окончил семилетку и ФЗУ при цементном заводе «Большевик», работал слесарем, учился в аэроклубе.",
+      "В 1940 окончил Энгельсское военное авиационное училище; с декабря 1943 — в войсках ПВО.",
+      "13 мая 1944 сбил Ju-88 у Коростеня. 1 июня вражеский разведчик сфотографировал наши объекты под Киевом и Житомиром и уходил на Коростень.",
+      "Поляков атаковал Ju-88 с разных направлений; когда кончились боеприпасы — таранил разведчик. Оба самолёта упали; лётчик погиб. Похоронен в Коростене.",
+      "18 ноября 1944 посмертно присвоено звание Героя Советского Союза; навечно зачислен в списки воинской части."],
+    volsk:"В Вольске: улица Полякова, мемориальная доска на Школе искусств (где он учился в 1927–1934) и на доме, где жил Герой.",
+    awards:"Герой Советского Союза (18.11.1944, посмертно) · орден Ленина"},
+  quiz:[
+    {q:"Почему Иван Поляков пошёл на таран 1 июня 1944 года?",opts:["Кончились боеприпасы, а разведчика с фотоплёнкой нельзя было упустить","Его самолёт подбили зенитки","Он выполнял приказ всегда таранить","Хотел получить награду"],correct:0,
+     why:"Разведчик Ju-88 отснял наши объекты под Киевом и Житомиром. Плёнку с разведданными нельзя было дать увезти."},
+    {q:"Какой самолёт таранил Поляков?",opts:["He-111","Me-109","Ju-88 — разведчик","FW-190"],correct:2,
+     why:"«Юнкерс-88», ведомый опытными асами, уходил на Коростень с отснятой фотоплёнкой."},
+    {q:"На каком вольском заводе Поляков работал слесарем?",opts:["«Красный Октябрь»","«Большевик»","«Коммунар»","«Комсомолец»"],correct:1,
+     why:"Все четыре — реальные цементные заводы Вольска. Поляков был слесарем «Большевика» и там же окончил ФЗУ."}],
+  task:{type:"cipher",title:"Шифровка из штаба ПВО",
+    instruction:"Расшифруй донесение: цифры — номера букв в русском алфавите (А=1, Ё=7, все 33 буквы). Какое оружие осталось у лётчика, когда кончились снаряды?",
+    word:"ТАРАН",codes:[20,1,18,1,15]},
+  key:{word:"ВОЛЬСК",text:"Все ключи вели домой. Пять улиц — пять судеб — один город на Волге. Финальный ключ открывает Вечный огонь памяти улиц героев. Нажми, чтобы завершить маршрут.",next:"Зажечь Вечный огонь · финал"}
+}
+];
+
+const IDEAS=[
+{tag:"Сайт",title:"Сайт-квест (этот артефакт)",p:"Один HTML-файл: работает офлайн, открывается с флешки или публикуется бесплатно на GitHub Pages / Netlify. Класс проходит маршрут с телефонов или ноутбуков.",
+ list:["<b>Механика:</b> загадка-вход открывает станцию, ключ-слово — следующую; очки и звёзды за точность.","<b>Прогресс</b> сохраняется в браузере — можно продолжить на следующем уроке.","<b>Учителю:</b> вкладка «Паспорт квеста» — полная таблица, печать и выгрузка CSV.","<b>Финал:</b> именной диплом скачивается картинкой PNG — удобно отправить в чат или распечатать."]},
+{tag:"Презентация",title:"Презентация-квест (PowerPoint / Google Slides)",p:"Слайд-карта Вольска с пятью улицами-кнопками. Каждая улица — отдельная ветка из 5 слайдов по этапам станции.",
+ list:["<b>Гиперссылки:</b> клик по улице → загадка; верный ответ → слайд-справка (триггеры/анимация появления).","<b>Вопросы:</b> кнопки вариантов ведут на слайды «верно»/«подумай ещё».","<b>Ключ-слово</b> на последнем слайде ветки — «пароль», который команда называет учителю, чтобы открыть следующую ветку.","<b>Кнопка «Карта»</b> на каждом слайде; звук фанфар на финале."]},
+{tag:"Офлайн",title:"QR-маршрут по реальному Вольску",p:"Станции привязываются к настоящим улицам: команда физически доходит до улицы Талалихина, Клочкова, Маресевой, Егорова, Полякова.",
+ list:["<b>QR-таблички</b> (в школьном музее или на согласованных точках) ведут на станцию сайта.","<b>На улице:</b> найти мемориальную доску, сфотографировать, ответить на вопрос о подвиге.","<b>Финал</b> — у Вечного огня: ввести последний ключ «ВОЛЬСК» и скачать диплом-картинку.","<b>Безопасность:</b> маршрут пешком, с сопровождающим, 5 остановок ≈ 60–90 минут."]},
+{tag:"Бот",title:"Telegram-бот / чат-квест",p:"Бот выдаёт загадку станции, принимает ответ, присылает справку и вопросы кнопками; ключ-слово открывает следующую станцию.",
+ list:["<b>Командный зачёт:</b> бот считает очки класса и публикует таблицу лидеров.","<b>Отложенный режим:</b> станция открывается «завтра в 9:00» — квест на неделю краеведения.","<b>Медиа:</b> фото улиц и досок Вольска прямо в чат; в финале — PNG-диплом.","<b>Сборка:</b> конструкторы (BotHelp, Salebot) или простой Python-бот."]},
+{tag:"Урок",title:"Урок на интерактивной доске",p:"Режим «команды по очереди»: учитель ведёт по паспорту квеста, станции проецируются на доску.",
+ list:["<b>Таймер станции</b> (5–7 минут) и жетоны-звёзды на магнитной доске.","<b>Задания</b> «собери фразу» и «соедини числа» выносятся на карточки для работы у доски.","<b>Ключ-слова</b> команда записывает в маршрутный лист.","<b>Итог:</b> диплом-изображение победившей команде + общий Вечный огонь на экране."]},
+{tag:"Конструктор",title:"Genially / Thinglink / LearningApps",p:"Быстрая сборка без кода: интерактивная карта города с точками-улицами или «escape-комната» с замками по ключ-словам.",
+ list:["<b>Genially:</b> шаблон «Breakout» — 5 замков, каждый открывается ключом станции.","<b>Thinglink:</b> панорама Вольска с горячими точками-улицами и встроенными вопросами.","<b>LearningApps:</b> пары «число–факт» (Маресева) и порядок событий (Талалихин) как отдельные упражнения.","<b>Плюс:</b> ссылка для родителей и открытого урока."]}
+];
+
+/* ============================ СОСТОЯНИЕ ============================ */
+const LS_KEY="volsk-quest-v2";
+function freshStation(i){
+  return {stage:1,riddle:{solved:false,hintUsed:false,mistakes:0},historyRead:false,
+    quiz:STATIONS[i].quiz.map(()=>({solved:false,attempts:0,wrong:[]})),
+    task:{done:false,mistakes:0,order:null,placed:[],selLeft:null,pairsSolved:{},links:[],selected:[],cipher:["","","","",""],lastBad:[]},
+    keyClaimed:false};
+}
+function freshState(){return {started:false,player:"",sound:true,stations:STATIONS.map((_,i)=>freshStation(i))};}
+let S;
+try{S=JSON.parse(localStorage.getItem(LS_KEY));}catch(e){S=null;}
+if(!S||typeof S!=="object"||!Array.isArray(S.stations)||S.stations.length!==STATIONS.length){
+  let old=null;try{old=JSON.parse(localStorage.getItem("volsk-quest-v1"));}catch(e){}
+  S=(old&&Array.isArray(old.stations)&&old.stations.length===STATIONS.length)?old:freshState();
+}
+(function normalize(){
+  S.started=!!S.started;S.player=typeof S.player==="string"?S.player:"";S.sound=S.sound!==false;
+  S.stations.forEach((st,i)=>{
+    const type=STATIONS[i].task.type,f=freshStation(i);
+    if(!st||typeof st!=="object")st=S.stations[i]=f;
+    st.stage=Math.min(5,Math.max(1,parseInt(st.stage,10)||1));
+    st.riddle=Object.assign(f.riddle,st.riddle||{});
+    st.riddle.mistakes=Math.max(0,parseInt(st.riddle.mistakes,10)||0);
+    st.historyRead=!!st.historyRead;st.keyClaimed=!!st.keyClaimed;
+    if(!Array.isArray(st.quiz)||st.quiz.length!==STATIONS[i].quiz.length)st.quiz=f.quiz;
+    st.quiz=st.quiz.map(q=>({solved:!!(q&&q.solved),attempts:Math.max(0,parseInt(q&&q.attempts,10)||0),wrong:Array.isArray(q&&q.wrong)?q.wrong:[]}));
+    const t=Object.assign(f.task,st.task||{});
+    t.mistakes=Math.max(0,parseInt(t.mistakes,10)||0);t.done=!!t.done;
+    t.placed=Array.isArray(t.placed)?t.placed.filter(n=>Number.isInteger(n)):[];
+    t.selected=Array.isArray(t.selected)?t.selected.filter(n=>Number.isInteger(n)):[];
+    t.lastBad=Array.isArray(t.lastBad)?t.lastBad:[];
+    t.pairsSolved=(t.pairsSolved&&typeof t.pairsSolved==="object"&&!Array.isArray(t.pairsSolved))?t.pairsSolved:{};
+    t.cipher=(Array.isArray(t.cipher)&&t.cipher.length===5)?t.cipher:["","","","",""];
+    if(type==="match"){
+      const n=STATIONS[i].task.pairs.length,valid={};
+      for(let k=0;k<n;k++)if(t.pairsSolved[k])valid[k]=true;
+      t.pairsSolved=valid;
+      t.links=(Array.isArray(t.links)?t.links:[]).filter(k=>Number.isInteger(k)&&valid[k]);
+      Object.keys(valid).forEach(k=>{const n2=Number(k);if(!t.links.includes(n2))t.links.push(n2);});
+      if(!t.order||Array.isArray(t.order)||!Array.isArray(t.order.l)||!Array.isArray(t.order.r)||t.order.l.length!==n||t.order.r.length!==n)t.order=null;
+      if(t.links.length<n)t.done=false;
+      if(st.keyClaimed){t.done=true;for(let k=0;k<n;k++){t.pairsSolved[k]=true;if(!t.links.includes(k))t.links.push(k);}t.selLeft=null;}
+      if(t.selLeft!==null&&(!Number.isInteger(t.selLeft)||t.pairsSolved[t.selLeft]))t.selLeft=null;
+    }else{
+      if(!Array.isArray(t.order))t.order=null;
+      t.pairsSolved={};t.links=[];t.selLeft=null;
+    }
+    if(type==="order"&&t.placed.length!==STATIONS[i].task.items.length)t.done=false;
+    if(type==="cipher"&&t.done&&t.cipher.join("")!==STATIONS[i].task.word)t.done=false;
+    if(st.keyClaimed)t.done=true;
+    st.task=t;
+  });
+})();
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function norm(s){return String(s).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/gi,"").replace(/\s+/g," ").trim();}
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function unlocked(i){return i===0||S.stations[i-1].keyClaimed;}
+function stageDone(i,s){const st=S.stations[i];
+  if(s===1)return st.riddle.solved;if(s===2)return st.historyRead;
+  if(s===3)return st.quiz.every(q=>q.solved);if(s===4)return st.task.done;return st.keyClaimed;}
+function stationComplete(i){return S.stations[i].keyClaimed;}
+function allDone(){return S.stations.every((_,i)=>stationComplete(i));}
+function stationScore(i){const st=S.stations[i];let sc=0;
+  if(st.riddle.solved)sc+=st.riddle.hintUsed?5:10;
+  st.quiz.forEach(q=>{if(q.solved)sc+=q.attempts===1?5:2;});
+  if(st.task.done)sc+=Math.max(6,15-3*st.task.mistakes);return sc;}
+function totalScore(){return S.stations.reduce((a,_,i)=>a+stationScore(i),0);}
+function stationStars(i){const st=S.stations[i];if(!st.keyClaimed)return 0;
+  let m=st.riddle.mistakes+(st.riddle.hintUsed?1:0)+st.task.mistakes;
+  st.quiz.forEach(q=>m+=Math.max(0,q.attempts-1));
+  return m===0?3:(m<=2?2:1);}
+function totalStars(){return S.stations.reduce((a,_,i)=>a+stationStars(i),0);}
+function rank(sc){return sc>=185?"Хранитель памяти":sc>=150?"Знаток улиц героев":sc>=110?"Юный краевед":"Следопыт";}
+
+/* ============================ ЗВУК ============================ */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,t0,dur,type,vol){const c=ac();if(!c||!S.sound)return;
+  const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol||.12,c.currentTime+t0+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t0+dur);
+  o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+.05);}
+function sfx(n){if(!S.sound)return;
+  if(n==="click")tone(660,0,.08,"triangle",.06);
+  else if(n==="ok"){tone(523,0,.12,"sine",.1);tone(659,.09,.12,"sine",.1);tone(784,.18,.2,"sine",.12);}
+  else if(n==="bad"){tone(196,0,.18,"sawtooth",.07);tone(147,.1,.22,"sawtooth",.06);}
+  else if(n==="undo"){tone(440,0,.1,"triangle",.08);tone(330,.08,.14,"triangle",.07);}
+  else if(n==="key"){[523,659,784,1046].forEach((f,i)=>tone(f,i*.11,.25,"triangle",.12));}
+  else if(n==="finale"){[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,i*.13,.4,"triangle",.13));}}
+
+/* ============================ TOAST / MODAL ============================ */
+let toastTimer=null;
+function toast(msg,type){const t=document.getElementById("toast");t.textContent=msg;t.className="show "+(type||"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className="";},2800);}
+function showModal(){document.getElementById("modal").classList.add("show");}
+function hideModal(){document.getElementById("modal").classList.remove("show");}
+function hideImgModal(){document.getElementById("imgModal").classList.remove("show");}
+
+/* ============================ РОУТЕР ============================ */
+const SCREENS=["home","map","station","passport","ideas","finale"];
+let currentStation=null;
+function route(){
+  const h=(location.hash||"#home").slice(1);
+  let name=h.split("-")[0],param=null;
+  if(h.startsWith("station-")){name="station";param=parseInt(h.split("-")[1],10)-1;}
+  if(!SCREENS.includes(name))name="home";
+  if(name==="station"){
+    if(isNaN(param)||param<0||param>4){location.hash="#map";return;}
+    if(!unlocked(param)){toast("Станция закрыта — сначала получи ключ на предыдущей","bad");location.hash="#map";return;}
+    currentStation=param;
+  }else currentStation=null;
+  if(name==="finale"&&!allDone()){toast("Вечный огонь зажжётся, когда собраны все 5 ключей","bad");location.hash="#map";return;}
+  SCREENS.forEach(s=>document.getElementById("screen-"+s).classList.toggle("active",s===name));
+  document.querySelectorAll("nav.links a").forEach(a=>a.classList.toggle("active",a.dataset.nav===name||(name==="station"&&a.dataset.nav==="map")));
+  document.getElementById("navLinks").classList.remove("open");
+  if(name==="home")renderHome();
+  if(name==="map")renderMap();
+  if(name==="station")renderStation(param);
+  if(name==="passport")renderPassport();
+  if(name==="ideas")renderIdeas();
+  if(name==="finale")renderFinale();
+  updateNav();window.scrollTo(0,0);observeReveals();
+}
+function updateNav(){
+  document.getElementById("navScore").textContent=totalScore();
+  const sb=document.getElementById("soundBtn");
+  sb.innerHTML='<svg><use href="#i-'+(S.sound?"sound":"mute")+'"/></svg>';
+  sb.classList.toggle("off",!S.sound);sb.setAttribute("aria-pressed",String(S.sound));
+}
+window.addEventListener("hashchange",route);
+function rerender(i){if(currentStation===i)renderStation(i);updateNav();}
+
+/* ============================ ЭКРАНЫ ============================ */
+function renderHome(){
+  const has=S.started||S.stations.some(st=>st.riddle.solved||st.keyClaimed);
+  document.getElementById("continueBtn").style.display=has?"inline-flex":"none";
+}
+function renderMap(){
+  const claimed=S.stations.filter(st=>st.keyClaimed).length;
+  const pts=[[100,235],[300,140],[500,225],[700,130],[900,215]];
+  let nodes="";
+  STATIONS.forEach((d,i)=>{
+    const un=unlocked(i),done=stationComplete(i),cur=un&&!done,[x,y]=pts[i];
+    const fill=done?"url(#gDone)":cur?"url(#gCur)":"#22345a";
+    const stroke=done?"#3ecf8e":cur?"#ffcf4d":"#3a4f7c";
+    nodes+='<g class="map-node'+(un?"":" locked")+'" data-action="open-station" data-i="'+i+'" transform="translate('+x+','+y+')">'
+      +(cur?'<circle class="pulse-ring" r="30" fill="none" stroke="#ffcf4d" stroke-width="2"/>':"")
+      +'<circle r="26" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.5"/>'
+      +(done?'<path d="M-9 0l6 6 12-12" fill="none" stroke="#04120b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        :un?'<text y="7" text-anchor="middle" font-size="20" font-weight="bold" fill="#07101f" style="font-family:var(--disp)">'+(i+1)+'</text>'
+        :'<path d="M-6 -2v-3a6 6 0 0 1 12 0v3h2v11h-16v-11h2zm3 0h6v-3a3 3 0 0 0-6 0v3z" fill="#8fa1c0"/>')
+      +'<text y="52" text-anchor="middle" font-size="14" font-weight="bold" fill="'+(un?"#f3ead8":"#66779a")+'">'+d.short+'</text>'
+      +'<text y="70" text-anchor="middle" font-size="11" fill="'+(un?"#9fb0cc":"#55658a")+'">'+d.hero.split(" ").slice(-1)[0]+' · '+d.years+'</text>'
+      +(done?'<text y="-36" text-anchor="middle" font-size="13" fill="#ffcf4d">'+"★".repeat(stationStars(i))+'</text>':"")+'</g>';
+  });
+  const cards=STATIONS.map((d,i)=>{
+    const un=unlocked(i),done=stationComplete(i),cls=done?"done":un?"open":"locked";
+    return '<div class="st-card '+cls+'" data-reveal><div class="num">'+(done?'<svg style="width:16px;height:16px"><use href="#i-check"/></svg>':(i+1))+'</div>'
+      +'<h4>'+d.street+'</h4><div class="hero">'+d.hero+'</div><div class="years">'+d.years+' · '+d.title+'</div>'
+      +(done?'<div class="stars">'+"★".repeat(stationStars(i))+"☆".repeat(3-stationStars(i))+'</div>':"")
+      +'<div class="status">'+(done?"Пройдена":un?"Открыта":"Закрыта")+'</div>'
+      +'<button class="btn small '+(un?"":"ghost")+'" data-action="open-station" data-i="'+i+'" '+(un?"":"disabled")+'>'
+      +(done?"Повторить":un?"Войти на станцию":"Нужен ключ")+'</button></div>';
+  }).join("");
+  document.getElementById("mapWrap").innerHTML=
+   '<div class="sec-head"><span class="kicker">Маршрут памяти · 1941–1944</span><h2>Карта пяти станций</h2>'
+   +'<p>Пять улиц Вольска — пять подвигов. Открывай станции по порядку: ключ-слово каждой станции ведёт к следующей улице.</p></div>'
+   +'<div class="map-panel"><div class="map-top"><h3>Вольск · правый берег Волги</h3>'
+   +'<div class="keys-progress"><svg style="width:15px;height:15px;color:var(--gold)"><use href="#i-key"/></svg>Ключи: <b style="color:var(--gold)">'+claimed+'/5</b><div class="bar"><i style="width:'+(claimed/5*100)+'%"></i></div></div></div>'
+   +'<svg class="map-svg" viewBox="0 0 1000 320"><defs>'
+   +'<linearGradient id="gCur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcf4d"/><stop offset="1" stop-color="#e8930c"/></linearGradient>'
+   +'<linearGradient id="gDone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ecf8e"/><stop offset="1" stop-color="#1fa06a"/></linearGradient></defs>'
+   +'<path d="M100 235 C 180 235, 220 140, 300 140 S 420 225, 500 225 S 620 130, 700 130 S 820 215, 900 215" fill="none" stroke="#2a3f63" stroke-width="3" stroke-dasharray="7 8"/>'
+   +'<path d="M100 235 C 180 235, 220 140, 300 140 S 420 225, 500 225 S 620 130, 700 130 S 820 215, 900 215" fill="none" stroke="url(#gCur)" stroke-width="3.5" pathLength="100" stroke-dasharray="'+(claimed/5*100)+' 100" stroke-linecap="round"/>'
+   +nodes+'</svg><div class="station-grid">'+cards+'</div></div>'
+   +'<div class="rules">'
+   +'<div class="rule"><b>Очки</b>Загадка — 10 (с подсказкой 5). Каждый вопрос — 5 с первой попытки, иначе 2. Задание — 15, минус 3 за ошибку (минимум 6). Максимум 200.</div>'
+   +'<div class="rule"><b>Звёзды</b>★★★ — станция без ошибок и подсказок; ★★ — до двух ошибок; ★ — пройдена. Всего до 15 звёзд.</div>'
+   +'<div class="rule"><b>Ключи и связи</b>Ключ-слово — место или символ следующего подвига. Связи в заданиях можно отменить до получения ключа. Собрал все 5 — зажги Вечный огонь и скачай диплом.</div></div>'
+   +(allDone()?'<div style="text-align:center;margin-top:22px"><button class="btn red" data-action="goto-finale"><svg><use href="#i-star"/></svg>Все ключи собраны — к Вечному огню</button></div>':"");
+}
+const STAGE_NAMES=["Загадка","Справка","Вопросы","Задание","Ключ"];
+function renderStation(i){
+  const d=STATIONS[i],st=S.stations[i],cur=Math.min(st.stage,5);
+  const steps=STAGE_NAMES.map((n,k)=>{
+    const s=k+1,done=stageDone(i,s),reach=s===1||stageDone(i,s-1);
+    const cls=done?"done":(s===cur?"current":(reach?"":"locked"));
+    return '<button class="step '+cls+'" data-action="goto-stage" data-i="'+i+'" data-stage="'+s+'" '+(reach?"":"disabled")+'>'
+      +'<span class="n">'+(done?'<svg style="width:12px;height:12px"><use href="#i-check"/></svg>':s)+'</span>'+n+'</button>';
+  }).join("");
+  let body="";
+  if(cur===1)body=stageRiddle(i,d,st);
+  else if(cur===2)body=stageHistory(i,d,st);
+  else if(cur===3)body=stageQuiz(i,d,st);
+  else if(cur===4)body=stageTask(i,d,st);
+  else body=stageKey(i,d,st);
+  document.getElementById("stationWrap").innerHTML=
+   '<div class="st-head"><span class="tag"><svg style="width:14px;height:14px"><use href="#i-star"/></svg>Станция '+(i+1)+' из 5 · '+d.street+'</span>'
+   +'<h2>'+d.title+'</h2><div class="hero-line">'+d.hero+' ('+d.years+')</div>'
+   +'<div class="meta"><span class="chip">'+d.event+'</span><span class="chip blue">'+stationScore(i)+' очков</span>'
+   +(stationComplete(i)?'<span class="chip red">Пройдена · '+'★'.repeat(stationStars(i))+'</span>':"")+'</div></div>'
+   +'<div class="stepper">'+steps+'</div><div class="stage-card">'+body+'</div>'
+   +'<div style="margin-top:16px"><a class="btn ghost small" href="#map"><svg><use href="#i-back"/></svg>К карте маршрута</a></div>';
+}
+function stageRiddle(i,d,st){
+  if(st.riddle.solved){
+    return '<div class="stage-label"><svg><use href="#i-key"/></svg>Этап 1 · Загадка-вход</div><h3>Вход открыт!</h3>'
+      +'<div class="riddle-text">'+d.riddle.text+'</div>'
+      +'<div class="feedback ok">Верно: '+d.riddle.label+'. Станция «'+d.street+'» открыта.</div>'
+      +'<div class="stage-foot"><button class="btn" data-action="next-stage" data-i="'+i+'">Читать историческую справку<svg><use href="#i-arrow"/></svg></button></div>';
+  }
+  return '<div class="stage-label"><svg><use href="#i-key"/></svg>Этап 1 · Загадка-вход</div><h3>Открой станцию</h3>'
+    +'<div class="riddle-text">'+d.riddle.text+'</div>'
+    +'<div class="answer-row"><input class="txt" id="riddleInput" data-i="'+i+'" placeholder="Фамилия героя…" aria-label="Фамилия героя" autocomplete="off">'
+    +'<button class="btn" data-action="riddle-check" data-i="'+i+'">Ответить</button>'
+    +'<button class="btn ghost small" data-action="riddle-hint" data-i="'+i+'">Подсказка (−5 очков)</button></div>'
+    +'<div class="feedback" id="riddleFb"></div>'
+    +(st.riddle.hintUsed?'<div class="hint-box">Подсказка: '+d.riddle.hint+'</div>':"");
+}
+function stageHistory(i,d,st){
+  return '<div class="stage-label"><svg><use href="#i-book"/></svg>Этап 2 · Историческая справка</div><h3>Чем прославился герой</h3>'
+    +'<div class="paper"><span class="stamp">АРХИВ · ВОЛЬСК</span><h4>'+d.hero+'</h4><div class="lead">'+d.history.lead+'</div>'
+    +'<ul>'+d.history.facts.map(f=>'<li>'+f+'</li>').join("")+'</ul>'
+    +'<div class="volsk"><b>Связь с Вольском:</b> '+d.history.volsk+'</div>'
+    +'<div class="awards"><b>Звание и награды:</b> '+d.history.awards+'<br><b>Должность:</b> '+d.rank+'</div></div>'
+    +'<div class="stage-foot"><button class="btn" data-action="history-done" data-i="'+i+'">Справка изучена — к вопросам<svg><use href="#i-arrow"/></svg></button></div>';
+}
+function stageQuiz(i,d,st){
+  const qs=d.quiz.map((q,qi)=>{
+    const s=st.quiz[qi];
+    const opts=q.opts.map((o,oi)=>{
+      let cls="",mark=String.fromCharCode(1040+oi),dis="";
+      if(s.solved){dis="disabled";if(oi===q.correct){cls="correct";mark="✓";}}
+      else if(s.wrong.includes(oi)){cls="spent";mark="✕";dis="disabled";}
+      return '<button class="opt '+cls+'" data-action="quiz-answer" data-i="'+i+'" data-q="'+qi+'" data-opt="'+oi+'" '+dis+'><span class="mark">'+mark+'</span><span>'+o+'</span></button>';
+    }).join("");
+    return '<div class="quiz-q"><div class="qt"><span class="qn">'+(qi+1)+'.</span>'+q.q+'</div><div class="opts">'+opts+'</div>'
+      +(s.solved?'<div class="why">✓ '+q.why+'</div>':"")+'</div>';
+  }).join("");
+  const all=st.quiz.every(q=>q.solved);
+  return '<div class="stage-label"><svg><use href="#i-medal"/></svg>Этап 3 · Вопросы об историческом событии</div><h3>Проверь знание подвига</h3>'+qs
+    +'<div class="stage-foot">'+(all?'<button class="btn" data-action="next-stage" data-i="'+i+'">К заданию станции<svg><use href="#i-arrow"/></svg></button>'
+      :'<span class="feedback info">Ответь верно на все три вопроса, чтобы открыть задание.</span>')+'</div>';
+}
+function stageTask(i,d,st){
+  const t=d.task;let inner="";
+  if(t.type==="order"){
+    if(!st.task.order){st.task.order=shuffle(t.items.map((_,k)=>k));save();}
+    const placed=st.task.placed;
+    const asm=placed.length
+      ?(t.words?'<div class="phrase-done">'+placed.map(p=>t.items[p]).join(" ")+'</div>'
+        :placed.map((p,k)=>'<span class="placed"><span class="pn">'+(k+1)+'</span>'+t.items[p]+'</span>').join(""))
+      :'<span class="ph">'+(t.words?"Фраза собирается здесь…":"Порядок событий появится здесь…")+'</span>';
+    const tiles=st.task.order.filter(p=>!placed.includes(p)).map(p=>
+      '<button class="tile'+(t.words?" word":"")+'" data-action="order-pick" data-i="'+i+'" data-pos="'+p+'">'+t.items[p]+'</button>').join("");
+    inner='<div class="order-assembled">'+asm+'</div><div class="tiles">'+tiles+'</div>';
+  }
+  else if(t.type==="match"){
+    const n=t.pairs.length;
+    if(!st.task.order){st.task.order={l:shuffle(t.pairs.map((_,k)=>k)),r:shuffle(t.pairs.map((_,k)=>k))};save();}
+    const rows=st.task.order.l.map((li,k)=>{
+      const ri=st.task.order.r[k];
+      const lSolved=!!st.task.pairsSolved[li],rSolved=!!st.task.pairsSolved[ri];
+      const sel=st.task.selLeft===li;
+      return '<button class="m-left'+(lSolved?" solved":sel?" sel":"")+'" data-action="match-left" data-i="'+i+'" data-p="'+li+'" '+(lSolved?"disabled":"")+' aria-label="Число '+t.pairs[li].left+'">'
+        +(lSolved?'<svg class="mk"><use href="#i-check"/></svg>':"")+t.pairs[li].left+'</button>'
+        +'<button class="m-right'+(rSolved?" solved":"")+'" data-action="match-right" data-i="'+i+'" data-p="'+ri+'" '+(rSolved?"disabled":"")+'>'
+        +(rSolved?'<span class="pair-badge">'+t.pairs[ri].left+'</span>':"")+'<span>'+t.pairs[ri].right+'</span></button>';
+    }).join("");
+    const cnt=st.task.links.length;
+    const hint=st.task.done
+      ?'<div class="match-hint ready"><svg><use href="#i-check"/></svg><span>Донесение составлено верно: все '+n+' связи подтверждены.</span></div>'
+      :st.task.selLeft!==null
+        ?'<div class="match-hint"><svg><use href="#i-link"/></svg><span>Выбрано число <b>'+t.pairs[st.task.selLeft].left+'</b> — теперь нажми соответствующий факт справа.</span></div>'
+        :'<div class="match-hint"><svg><use href="#i-link"/></svg><span>Выбери число слева, затем факт справа. Составлено связей: <b>'+cnt+'/'+n+'</b></span></div>';
+    const links=cnt
+      ?'<ul class="links-list">'+st.task.links.map(p=>'<li class="link-row"><span class="ln">'+t.pairs[p].left+'</span><span class="lt">'+t.pairs[p].right+'</span>'
+        +(st.keyClaimed?'':'<button class="undo" data-action="match-undo" data-i="'+i+'" data-p="'+p+'"><svg><use href="#i-undo"/></svg>Отменить связь</button>')+'</li>').join("")+'</ul>'
+      :'<div class="links-empty">Пока ни одной связи — выбери число и факт.</div>';
+    inner=hint+'<div class="match-grid">'+rows+'</div>'
+      +'<div class="links-box"><div class="links-head">Составленные связи · <b>'+cnt+'/'+n+'</b>'
+      +(!st.keyClaimed&&cnt?'<button class="btn ghost tiny" data-action="match-reset" data-i="'+i+'"><svg><use href="#i-undo"/></svg>Сбросить все связи</button>':"")
+      +'</div>'+links
+      +'<div class="links-note">'+(st.keyClaimed?"Связи закреплены ключом станции — изменение закрыто.":"Отмена связи не считается ошибкой и не снимает очки.")+'</div></div>';
+  }
+  else if(t.type==="choice"){
+    if(!st.task.order){st.task.order=shuffle(t.options.map((_,k)=>k));save();}
+    inner='<div class="choice-list">'+st.task.order.map(oi=>{
+      const o=t.options[oi],sel=st.task.selected.includes(oi),bad=st.task.lastBad.includes(oi);
+      return '<button class="choice'+(sel?" sel":"")+(bad?" bad":"")+(st.task.done&&o.ok?" good":"")+'" data-action="choice-toggle" data-i="'+i+'" data-o="'+oi+'" '+(st.task.done?"disabled":"")+'><span class="box">'+(sel||(st.task.done&&o.ok)?"✓":"")+'</span><span>'+o.t+'</span></button>';
+    }).join("")+'</div>'
+    +(st.task.done?"":'<button class="btn" data-action="choice-check" data-i="'+i+'" '+(st.task.selected.length===3?"":"disabled")+'>Подтвердить выбор (3)</button>');
+  }
+  else if(t.type==="cipher"){
+    const alpha="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("").map((L,k)=>'<span><b>'+L+'</b>='+(k+1)+'</span>').join("");
+    inner='<div class="alpha">'+alpha+'</div><div class="cipher-row">'
+      +t.codes.map((c,k)=>'<div class="c-cell"><span class="code">'+c+'</span><input maxlength="1" aria-label="Буква '+(k+1)+'" data-cipher="'+k+'" data-i="'+i+'" value="'+esc(st.task.cipher[k]||"")+'" '+(st.task.done?"disabled":"")+' class="'+(st.task.done?"good":(st.task.lastBad.includes(k)?"bad":""))+'"></div>').join("")
+      +'</div>'+(st.task.done?"":'<button class="btn" data-action="cipher-check" data-i="'+i+'">Проверить шифровку</button>');
+  }
+  return '<div class="stage-label"><svg><use href="#i-flag"/></svg>Этап 4 · Задание на станции</div><h3>'+t.title+'</h3>'
+    +'<div class="task-instr">'+t.instruction+'</div>'+inner
+    +'<div class="stage-foot">'+(st.task.done
+      ?'<span class="feedback ok">Задание выполнено! Ошибок: '+st.task.mistakes+'</span><button class="btn" data-action="next-stage" data-i="'+i+'">Получить ключ<svg><use href="#i-key"/></svg></button>'
+      :'<span class="feedback info">Ошибок в задании: '+st.task.mistakes+'</span>')+'</div>';
+}
+function stageKey(i,d,st){
+  const ribbon=S.stations.map((s,k)=>s.keyClaimed?'<span>'+STATIONS[k].key.word+'</span>':"").join("");
+  if(!st.task.done){
+    return '<div class="stage-label"><svg><use href="#i-key"/></svg>Этап 5 · Ключ к следующей станции</div><h3>Ключ ещё не выдан</h3>'
+      +'<p class="task-instr">Сначала выполни задание станции — тогда ключ-слово откроется.</p>'
+      +'<div class="stage-foot"><button class="btn" data-action="goto-stage" data-i="'+i+'" data-stage="4">Вернуться к заданию</button></div>';
+  }
+  const btn=st.keyClaimed
+    ?(i<4?'<button class="btn" data-action="open-station" data-i="'+(i+1)+'">Перейти к станции '+(i+2)+'<svg><use href="#i-arrow"/></svg></button>'
+          :'<button class="btn red" data-action="goto-finale"><svg><use href="#i-star"/></svg>К Вечному огню</button>')
+    :'<button class="btn red" data-action="key-claim" data-i="'+i+'"><svg><use href="#i-key"/></svg>'+d.key.next+'</button>';
+  return '<div class="stage-label"><svg><use href="#i-key"/></svg>Этап 5 · Ключ к следующей станции</div>'
+    +'<div class="key-card"><svg class="key-seal" viewBox="0 0 24 24" style="color:var(--gold)"><use href="#i-star"/></svg>'
+    +'<div class="kl">Ключ-слово станции '+(i+1)+'</div><div class="key-word">'+d.key.word+'</div><p>'+d.key.text+'</p>'+btn+'</div>'
+    +'<div class="keys-ribbon">'+ribbon+'</div>';
+}
+function taskSolution(d){
+  const t=d.task;
+  if(t.type==="order")return t.words?"Фраза: «"+t.items.join(" ")+"»":"Порядок: "+t.items.map((x,k)=>(k+1)+") "+x).join(" ");
+  if(t.type==="match")return "Пары: "+t.pairs.map(p=>p.left+" — "+p.right).join("; ")+". Связь можно отменить кнопкой «Отменить связь».";
+  if(t.type==="choice")return "Верные решения: "+t.options.filter(o=>o.ok).map(o=>o.t).join("; ");
+  if(t.type==="cipher")return "Шифр "+t.codes.join("-")+" = «"+t.word+"»";
+  return "";
+}
+function renderPassport(){
+  const rows=STATIONS.map((d,i)=>'<tr>'
+    +'<td><div class="st-name">Станция '+(i+1)+' · '+d.street+'</div><div class="st-hero">'+d.hero+'</div><div class="st-years">'+d.years+'</div><div class="mini">'+d.event+'</div></td>'
+    +'<td>'+d.riddle.text+'<br><span class="ans">Ответ: '+d.riddle.label+'</span><br><span class="mini">Подсказка: '+d.riddle.hint+'</span></td>'
+    +'<td><b>'+d.history.lead+'</b><ul>'+d.history.facts.map(f=>'<li>'+f+'</li>').join("")+'</ul><span class="mini"><b>Вольск:</b> '+d.history.volsk+'</span><br><span class="mini"><b>Награды:</b> '+d.history.awards+'</span></td>'
+    +'<td><ol>'+d.quiz.map(q=>'<li>'+q.q+'<br><span class="ans">✓ '+q.opts[q.correct]+'</span></li>').join("")+'</ol></td>'
+    +'<td><b>'+d.task.title+'</b><br>'+d.task.instruction+'<br><span class="ans">'+taskSolution(d)+'</span></td>'
+    +'<td><span class="kw">'+d.key.word+'</span><br><span class="mini">'+d.key.text+'</span></td></tr>').join("");
+  document.getElementById("passportWrap").innerHTML=
+   '<div class="sec-head"><span class="kicker">Для учителя · полный сценарий</span><h2>Паспорт квеста: 5 станций × 5 этапов</h2>'
+   +'<p>Вся таблица маршрута: загадка-вход, историческая справка, вопросы о подвиге, задание и ключ к следующей станции. Можно распечатать или выгрузить в CSV.</p></div>'
+   +'<div class="pass-actions"><button class="btn small" data-action="print-passport"><svg><use href="#i-print"/></svg>Печать таблицы</button>'
+   +'<button class="btn ghost small" data-action="export-csv"><svg><use href="#i-dl"/></svg>Скачать CSV</button>'
+   +'<a class="btn ghost small" href="#ideas">Идеи цифровой упаковки<svg><use href="#i-arrow"/></svg></a></div>'
+   +'<div class="table-scroll paper-scroll"><table class="passport"><thead><tr>'
+   +'<th>Станция / улица / герой</th><th>1 · Загадка-вход</th><th>2 · Историческая справка</th><th>3 · Вопросы о событии</th><th>4 · Задание на станции</th><th>5 · Ключ к следующей</th>'
+   +'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+   +'<div class="src-list"><b style="color:#b9c6de">Источники:</b> <a href="https://warheroes.ru" target="_blank" rel="noopener">warheroes.ru</a> (биографии Егорова, Клочкова, Маресевой, Полякова, Талалихина), портал «Герои Отечества» Саратовской области, газета «Вольская жизнь» (22 улицы Героев, 8 уроженцев), Википедия. Очки: загадка 10/5, вопрос 5/2, задание 15−3·ошибки (мин. 6); максимум 200.</div>';
+}
+function renderIdeas(){
+  document.getElementById("ideasWrap").innerHTML=
+   '<div class="sec-head"><span class="kicker">Цифровая упаковка</span><h2>Как превратить квест в игру</h2>'
+   +'<p>Шесть форматов — от готового сайта до QR-маршрута по настоящему Вольску. Содержание станций везде одинаковое: загадка → справка → вопросы → задание → ключ.</p></div>'
+   +'<div class="ideas-grid">'+IDEAS.map(x=>'<div class="idea" data-reveal><span class="tag">'+x.tag+'</span><h3>'+x.title+'</h3><p>'+x.p+'</p><ul>'+x.list.map(li=>'<li>'+li+'</li>').join("")+'</ul></div>').join("")+'</div>';
+}
+function renderFinale(){
+  const sc=totalScore(),stars=totalStars(),keys=STATIONS.map(d=>d.key.word).join(" → ");
+  const date=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("finaleWrap").innerHTML=
+   '<div class="finale-hero"><div class="flame-wrap"><div class="flame-glow"></div>'
+   +'<svg viewBox="0 0 120 150" style="position:relative;width:100%;height:100%">'
+   +'<path class="flame f2" d="M60 18 C74 44 88 60 84 88 C81 108 70 118 60 120 C50 118 39 108 36 88 C32 60 46 44 60 18Z" fill="#ff9d3c" opacity=".85"/>'
+   +'<path class="flame" d="M60 40 C69 58 78 68 75 88 C73 102 66 110 60 112 C54 110 47 102 45 88 C42 68 51 58 60 40Z" fill="#ffcf4d"/>'
+   +'<path class="flame f2" d="M60 62 C65 74 70 80 68 92 C67 100 63 105 60 106 C57 105 53 100 52 92 C50 80 55 74 60 62Z" fill="#fff3c4"/>'
+   +'<path d="M20 128 L100 128 L92 146 L28 146 Z" fill="#2a3f63"/><rect x="14" y="124" width="92" height="7" rx="3" fill="#3a4f7c"/></svg></div>'
+   +'<h2>Маршрут памяти пройден</h2><p>Пять улиц — пять судеб — один город. Ключи: <b style="color:var(--gold)">'+keys+'</b>. Вечный огонь памяти улиц героев зажжён.</p></div>'
+   +'<div class="diploma"><div class="paper"><span class="stamp">ВОЛЬСК</span><h3>Диплом хранителя памяти</h3>'
+   +'<div class="d-sub">выдан за прохождение квеста «Улицы героев» по пяти улицам Вольска</div>'
+   +'<div class="d-name" id="diplomaName">'+(S.player?esc(S.player):"впиши своё имя ниже")+'</div>'
+   +'<div class="d-rank">Ранг: '+rank(sc)+'</div>'
+   +'<div class="d-stats"><div><b>'+sc+'</b><span>очков из 200</span></div><div><b>'+stars+' ★</b><span>из 15 звёзд</span></div><div><b>5/5</b><span>ключей собрано</span></div></div>'
+   +'<div class="d-keys">Талалихин · Клочков · Маресева · Егоров · Поляков — Герои Советского Союза, уроженцы Вольской земли</div>'
+   +'<div class="d-date">'+date+' · город Вольск, Саратовская область</div></div></div>'
+   +'<div class="name-row"><input class="txt" id="playerInput" aria-label="Имя исследователя" placeholder="Имя и фамилия исследователя / команда…" value="'+esc(S.player)+'" maxlength="60"></div>'
+   +'<div class="finale-actions">'
+   +'<button class="btn" data-action="diploma-download"><svg><use href="#i-dl"/></svg>Скачать диплом (PNG)</button>'
+   +'<button class="btn ghost" data-action="diploma-preview"><svg><use href="#i-eye"/></svg>Предпросмотр</button>'
+   +'<a class="btn ghost" href="#map"><svg><use href="#i-back"/></svg>К карте</a>'
+   +'<button class="btn red" data-action="reset"><svg><use href="#i-reset"/></svg>Пройти заново</button></div>'
+   +'<div class="dl-note">Изображение 2000 × 1414 px (формат A4, альбомная) — сохраняется прямо из браузера, без печати и интернета.</div>';
+}
+
+/* ============================ ДИПЛОМ: ГЕНЕРАЦИЯ PNG ============================ */
+const DIP_W=2000,DIP_H=1414;
+let diplomaURL=null,diplomaBlob=null,diplomaBusy=false;
+
+function translit(s){
+  const map={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
+  return String(s).toLowerCase().split("").map(c=>map[c]!==undefined?map[c]:(/[a-z0-9]/.test(c)?c:(c===" "?"-":""))).join("")
+    .replace(/-+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+}
+async function ensureFonts(){
+  if(document.fonts&&document.fonts.load){
+    try{
+      await Promise.all([
+        document.fonts.load('400 120px "Russo One"'),
+        document.fonts.load('700 80px "PT Serif"'),
+        document.fonts.load('400 30px "PT Serif"'),
+        document.fonts.load('700 26px "PT Sans"')
+      ]);
+      await document.fonts.ready;
+    }catch(e){}
+  }
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+function starPath(ctx,cx,cy,R,r,rot){
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const rad=i%2===0?R:r,a=(rot||-Math.PI/2)+i*Math.PI/5;
+    const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.closePath();
+}
+function spaced(ctx,text,x,y,sp,align){
+  const chars=String(text).split("");
+  let total=0;chars.forEach(c=>total+=ctx.measureText(c).width+sp);
+  total-=sp;
+  let cx=align==="center"?x-total/2:align==="right"?x-total:x;
+  const prev=ctx.textAlign;ctx.textAlign="left";
+  chars.forEach(c=>{ctx.fillText(c,cx,y);cx+=ctx.measureText(c).width+sp;});
+  ctx.textAlign=prev;
+  return total;
+}
+function sealArc(ctx,text,cx,cy,r,center,spread,size,color,inward){
+  ctx.save();
+  ctx.font=size+'px "Russo One", sans-serif';ctx.fillStyle=color;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  const n=text.length;
+  for(let i=0;i<n;i++){
+    const a=n>1?center-spread/2+spread*i/(n-1):center;
+    ctx.save();
+    ctx.translate(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+    ctx.rotate(a+Math.PI/2+(inward?Math.PI:0));
+    ctx.fillText(text[i],0,0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function fitFont(ctx,text,max,start,font){
+  let size=start;
+  while(size>26){
+    ctx.font=font.replace("{s}",size);
+    if(ctx.measureText(text).width<=max)break;
+    size-=2;
+  }
+  ctx.font=font.replace("{s}",size);
+  return size;
+}
+function drawDiploma(ctx,data){
+  const W=DIP_W,H=DIP_H;
+  ctx.save();
+  ctx.textBaseline="alphabetic";
+  /* бумага */
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#faf5ea");bg.addColorStop(.5,"#f5eedd");bg.addColorStop(1,"#eadfc6");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* текстура */
+  ctx.save();ctx.globalAlpha=.035;ctx.strokeStyle="#1d2433";ctx.lineWidth=1;
+  for(let x=-H;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+H,H);ctx.stroke();}
+  ctx.restore();
+  /* виньетка */
+  const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(90,70,35,.16)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  /* водяной знак — звезда */
+  ctx.save();ctx.globalAlpha=.055;ctx.strokeStyle="#a31621";ctx.lineWidth=10;
+  starPath(ctx,W/2,720,430,175);ctx.stroke();
+  ctx.globalAlpha=.04;ctx.fillStyle="#e8930c";starPath(ctx,W/2,720,300,122);ctx.fill();
+  ctx.restore();
+  /* рамки */
+  ctx.strokeStyle="#a31621";ctx.lineWidth=10;ctx.strokeRect(36,36,W-72,H-72);
+  ctx.strokeStyle="#e8930c";ctx.lineWidth=3;ctx.strokeRect(60,60,W-120,H-120);
+  ctx.save();ctx.globalAlpha=.28;ctx.strokeStyle="#1d2433";ctx.lineWidth=1;ctx.strokeRect(76,76,W-152,H-152);ctx.restore();
+  /* угловые звёзды */
+  [[104,104],[W-104,104],[104,H-104],[W-104,H-104]].forEach(p=>{
+    ctx.fillStyle="#e8930c";starPath(ctx,p[0],p[1],19,8);ctx.fill();
+    ctx.strokeStyle="#a31621";ctx.lineWidth=2;ctx.stroke();
+  });
+  /* верхняя лента */
+  const rib=ctx.createLinearGradient(150,120,1850,212);
+  rib.addColorStop(0,"#0e2a4a");rib.addColorStop(.55,"#0b3550");rib.addColorStop(1,"#123a63");
+  rr(ctx,150,120,1700,92,14);ctx.fillStyle=rib;ctx.fill();
+  ctx.strokeStyle="#ffcf4d";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#ffcf4d";starPath(ctx,196,166,17,7);ctx.fill();starPath(ctx,1804,166,17,7);ctx.fill();
+  ctx.fillStyle="#ffcf4d";ctx.font='28px "Russo One", sans-serif';
+  spaced(ctx,"ГОРОД ВОЛЬСК · САРАТОВСКАЯ ОБЛАСТЬ · УЛИЦЫ ГЕРОЕВ",W/2,177,3.2,"center");
+  /* заголовок */
+  ctx.textAlign="center";
+  ctx.fillStyle="#a31621";ctx.font='118px "Russo One", sans-serif';
+  spaced(ctx,"ДИПЛОМ",W/2,336,8,"center");
+  ctx.fillStyle="#e8930c";ctx.font='44px "Russo One", sans-serif';
+  spaced(ctx,"ХРАНИТЕЛЯ ПАМЯТИ",W/2,398,6,"center");
+  ctx.fillStyle="#4a5468";ctx.font='30px "PT Serif", Georgia, serif';
+  ctx.fillText("выдан за прохождение интерактивного квеста по пяти улицам Вольска",W/2,452);
+  /* орнамент-разделитель */
+  ctx.strokeStyle="rgba(163,22,33,.5)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(700,492);ctx.lineTo(950,492);ctx.moveTo(1050,492);ctx.lineTo(1300,492);ctx.stroke();
+  ctx.fillStyle="#e8930c";starPath(ctx,W/2,492,15,6);ctx.fill();
+  /* имя */
+  const name=data.name||"Участник квеста";
+  ctx.fillStyle="#1d2433";
+  fitFont(ctx,name,1400,84,'700 {s}px "PT Serif", Georgia, serif');
+  ctx.fillText(name,W/2,584);
+  ctx.save();ctx.setLineDash([3,7]);ctx.strokeStyle="#4a5468";ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(520,612);ctx.lineTo(1480,612);ctx.stroke();ctx.restore();
+  ctx.fillStyle="#4a5468";ctx.font='italic 24px "PT Serif", Georgia, serif';
+  ctx.fillText("имя исследователя / команда",W/2,644);
+  /* ранг */
+  ctx.fillStyle="#a31621";ctx.font='40px "Russo One", sans-serif';
+  spaced(ctx,"РАНГ: "+data.rank.toUpperCase(),W/2,700,3,"center");
+  /* статистика */
+  const cards=[{v:String(data.score),l:"ОЧКОВ ИЗ 200"},{v:data.stars+" ★",l:"ИЗ 15 ЗВЁЗД"},{v:"5/5",l:"КЛЮЧЕЙ СОБРАНО"}];
+  cards.forEach((c,k)=>{
+    const x=370+k*440;
+    rr(ctx,x,730,380,136,14);
+    ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+    ctx.strokeStyle="rgba(163,22,33,.35)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#a31621";ctx.font='56px "Russo One", sans-serif';ctx.textAlign="center";
+    ctx.fillText(c.v,x+190,802);
+    ctx.fillStyle="#4a5468";ctx.font='700 22px "PT Sans", sans-serif';
+    spaced(ctx,c.l,x+190,840,2,"center");
+  });
+  /* маршрут */
+  rr(ctx,230,896,1300,252,14);
+  ctx.fillStyle="rgba(29,36,51,.045)";ctx.fill();
+  ctx.strokeStyle="rgba(29,36,51,.2)";ctx.lineWidth=2;ctx.stroke();
+  ctx.textAlign="left";
+  ctx.fillStyle="#a31621";ctx.font='24px "Russo One", sans-serif';
+  spaced(ctx,"МАРШРУТ ПАМЯТИ · ПЯТЬ СТАНЦИЙ",270,940,2.4,"left");
+  ctx.font='27px "PT Serif", Georgia, serif';
+  data.route.forEach((r,k)=>{
+    const y=980+k*36;
+    ctx.fillStyle="#e8930c";starPath(ctx,282,y-9,9,4);ctx.fill();
+    ctx.fillStyle="#1d2433";ctx.fillText(r,304,y);
+  });
+  /* печать */
+  const sx=1700,sy=1020,sr=112;
+  const sg=ctx.createRadialGradient(sx-30,sy-40,10,sx,sy,sr);
+  sg.addColorStop(0,"#ffe9a8");sg.addColorStop(.55,"#f2b632");sg.addColorStop(1,"#c9820a");
+  ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fillStyle=sg;ctx.fill();
+  ctx.strokeStyle="#a31621";ctx.lineWidth=4;ctx.stroke();
+  ctx.save();ctx.setLineDash([6,8]);ctx.strokeStyle="rgba(163,22,33,.75)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(sx,sy,sr-16,0,Math.PI*2);ctx.stroke();ctx.restore();
+  ctx.fillStyle="#a31621";starPath(ctx,sx,sy-4,44,18);ctx.fill();
+  sealArc(ctx,"УЛИЦЫ ГЕРОЕВ",sx,sy,sr-32,-Math.PI/2,Math.PI*.92,20,"#7a1010",false);
+  sealArc(ctx,"ВОЛЬСК",sx,sy,sr-32,Math.PI/2,Math.PI*.5,20,"#7a1010",true);
+  ctx.textAlign="center";ctx.fillStyle="#7a1010";ctx.font='700 17px "PT Sans", sans-serif';
+  ctx.fillText("КВЕСТ ПРОЙДЕН",sx,sy+62);
+  /* цепочка ключей */
+  ctx.textAlign="center";ctx.fillStyle="#a31621";ctx.font='700 26px "PT Sans", sans-serif';
+  spaced(ctx,data.keys.join("  →  "),W/2,1200,2.4,"center");
+  /* вечный огонь слева */
+  ctx.save();
+  ctx.translate(258,1186);
+  ctx.fillStyle="#ff9d3c";ctx.beginPath();
+  ctx.moveTo(28,0);ctx.bezierCurveTo(44,26,58,42,52,64);ctx.bezierCurveTo(48,80,38,88,28,90);
+  ctx.bezierCurveTo(18,88,8,80,4,64);ctx.bezierCurveTo(-2,42,12,26,28,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#ffcf4d";ctx.beginPath();
+  ctx.moveTo(28,26);ctx.bezierCurveTo(38,44,46,54,42,68);ctx.bezierCurveTo(40,80,34,86,28,88);
+  ctx.bezierCurveTo(22,86,16,80,14,68);ctx.bezierCurveTo(10,54,18,44,28,26);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#2a3f63";ctx.beginPath();ctx.moveTo(-4,94);ctx.lineTo(60,94);ctx.lineTo(52,112);ctx.lineTo(4,112);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#3a4f7c";ctx.fillRect(-10,88,76,8);
+  ctx.restore();
+  /* подвал */
+  ctx.textAlign="left";ctx.fillStyle="#4a5468";ctx.font='26px "PT Serif", Georgia, serif';
+  ctx.fillText(data.date,346,1252);
+  ctx.textAlign="right";ctx.font='24px "PT Serif", Georgia, serif';
+  ctx.fillText("Квест «Вольск · Улицы героев»",1770,1252);
+  ctx.textAlign="center";ctx.fillStyle="rgba(74,84,104,.75)";ctx.font='20px "PT Sans", sans-serif';
+  ctx.fillText("Источники: warheroes.ru · портал «Герои Отечества» (Саратовская область) · газета «Вольская жизнь»",W/2,1300);
+  ctx.restore();
+}
+async function buildDiploma(){
+  await ensureFonts();
+  const cv=document.createElement("canvas");
+  cv.width=DIP_W;cv.height=DIP_H;
+  const ctx=cv.getContext("2d");
+  const now=new Date();
+  drawDiploma(ctx,{
+    name:(S.player||"").trim(),
+    score:totalScore(),stars:totalStars(),rank:rank(totalScore()),
+    keys:STATIONS.map(d=>d.key.word),
+    route:STATIONS.map((d,i)=>(i+1)+" · "+d.street+" — "+d.hero+" ("+d.years+")"),
+    date:now.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})+" · Вольск"
+  });
+  const blob=await new Promise(res=>{
+    if(cv.toBlob)cv.toBlob(b=>res(b),"image/png");
+    else{
+      const url=cv.toDataURL("image/png");
+      const bin=atob(url.split(",")[1]),arr=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+      res(new Blob([arr],{type:"image/png"}));
+    }
+  });
+  if(!blob)throw new Error("blob");
+  if(diplomaURL)URL.revokeObjectURL(diplomaURL);
+  diplomaBlob=blob;diplomaURL=URL.createObjectURL(blob);
+  return diplomaURL;
+}
+function diplomaFilename(){
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const who=translit((S.player||"").trim())||"uchastnik";
+  return "Diplom_Volsk_Ulicy-Geroev_"+who+"_"+pad(d.getDate())+"-"+pad(d.getMonth()+1)+"-"+d.getFullYear()+".png";
+}
+function saveDiplomaFile(){
+  if(!diplomaURL)return;
+  const a=document.createElement("a");
+  a.href=diplomaURL;a.download=diplomaFilename();a.rel="noopener";
+  document.body.appendChild(a);a.click();a.remove();
+}
+async function diplomaAction(mode,btn){
+  if(diplomaBusy)return;
+  diplomaBusy=true;
+  const label=btn?btn.innerHTML:"";
+  if(btn){btn.disabled=true;btn.innerHTML='<svg><use href="#i-img"/></svg>Готовим изображение…';}
+  try{
+    await buildDiploma();
+    if(mode==="preview"){
+      const img=document.getElementById("imgPreview");
+      img.src=diplomaURL;
+      document.getElementById("imgMeta").textContent=
+        "PNG · "+DIP_W+" × "+DIP_H+" px · "+Math.max(1,Math.round(diplomaBlob.size/1024))+" КБ · формат A4 (альбомная), готов к печати и отправке";
+      document.getElementById("imgModal").classList.add("show");
+      sfx("ok");
+    }else{
+      saveDiplomaFile();
+      sfx("key");
+      toast("Диплом сохранён: "+diplomaFilename(),"ok");
+    }
+  }catch(e){
+    sfx("bad");
+    toast("Не удалось создать изображение. Обнови страницу и попробуй снова.","bad");
+  }finally{
+    if(btn){btn.disabled=false;btn.innerHTML=label;}
+    diplomaBusy=false;
+  }
+}
+
+/* ============================ ДЕЙСТВИЯ ============================ */
+function setStage(i,s){S.stations[i].stage=s;save();rerender(i);}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-action]");if(!el)return;
+  const a=el.dataset.action,i=parseInt(el.dataset.i,10);
+  if(a==="burger"){document.getElementById("navLinks").classList.toggle("open");return;}
+  if(a==="sound"){S.sound=!S.sound;save();updateNav();if(S.sound)sfx("ok");toast(S.sound?"Звук включён":"Звук выключен");return;}
+  if(a==="reset"){showModal();return;}
+  if(a==="modal-close"){hideModal();return;}
+  if(a==="img-close"){hideImgModal();return;}
+  if(a==="reset-confirm"){S=freshState();save();hideModal();hideImgModal();
+    if(diplomaURL){URL.revokeObjectURL(diplomaURL);diplomaURL=null;diplomaBlob=null;}
+    sfx("click");toast("Маршрут сброшен. Начинай с улицы Талалихина!");
+    if(location.hash==="#map")route();else location.hash="#map";return;}
+  if(a==="start"){S.started=true;save();sfx("key");location.hash="#map";toast("Станция 1 открыта — улица Талалихина","ok");return;}
+  if(a==="continue"){location.hash="#map";return;}
+  if(a==="open-station"){const idx=parseInt(el.dataset.i,10);
+    if(!unlocked(idx)){toast("Станция закрыта — нужен ключ предыдущей","bad");sfx("bad");return;}
+    sfx("click");
+    if(location.hash==="#station-"+(idx+1))route();else location.hash="#station-"+(idx+1);return;}
+  if(a==="goto-stage"){const s=parseInt(el.dataset.stage,10);if(s===1||stageDone(i,s-1)){sfx("click");setStage(i,s);}return;}
+  if(a==="next-stage"){setStage(i,Math.min(5,S.stations[i].stage+1));return;}
+  if(a==="goto-finale"){if(allDone())location.hash="#finale";else toast("Собери все 5 ключей","bad");return;}
+  if(a==="riddle-hint"){S.stations[i].riddle.hintUsed=true;save();sfx("click");rerender(i);return;}
+  if(a==="riddle-check"){checkRiddle(i);return;}
+  if(a==="history-done"){S.stations[i].historyRead=true;save();sfx("ok");setStage(i,3);return;}
+  if(a==="quiz-answer"){quizAnswer(i,parseInt(el.dataset.q,10),parseInt(el.dataset.opt,10));return;}
+  if(a==="order-pick"){orderPick(i,parseInt(el.dataset.pos,10),el);return;}
+  if(a==="match-left"){matchLeft(i,parseInt(el.dataset.p,10));return;}
+  if(a==="match-right"){matchRight(i,parseInt(el.dataset.p,10));return;}
+  if(a==="match-undo"){matchUndo(i,parseInt(el.dataset.p,10));return;}
+  if(a==="match-reset"){matchReset(i);return;}
+  if(a==="choice-toggle"){choiceToggle(i,parseInt(el.dataset.o,10));return;}
+  if(a==="choice-check"){choiceCheck(i);return;}
+  if(a==="cipher-check"){cipherCheck(i);return;}
+  if(a==="key-claim"){keyClaim(i);return;}
+  if(a==="print-passport"){renderPassport();document.body.classList.add("print-passport");setTimeout(()=>window.print(),60);return;}
+  if(a==="export-csv"){exportCSV();return;}
+  if(a==="diploma-download"){diplomaAction("download",el);return;}
+  if(a==="diploma-preview"){diplomaAction("preview",el);return;}
+  if(a==="diploma-save"){
+    if(diplomaURL){saveDiplomaFile();sfx("key");toast("Диплом сохранён: "+diplomaFilename(),"ok");}
+    return;}
+});
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-passport"));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="riddleInput")checkRiddle(parseInt(e.target.dataset.i,10));
+  if(e.key==="Escape"){hideModal();hideImgModal();}
+});
+document.getElementById("imgModal").addEventListener("click",e=>{if(e.target.id==="imgModal")hideImgModal();});
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")hideModal();});
+document.addEventListener("input",e=>{
+  if(e.target.id==="playerInput"){
+    S.player=e.target.value;save();
+    const dn=document.getElementById("diplomaName");
+    if(dn)dn.textContent=S.player||"впиши своё имя ниже";
+  }
+  if(e.target.dataset.cipher!==undefined){
+    const i=parseInt(e.target.dataset.i,10),k=parseInt(e.target.dataset.cipher,10);
+    const v=e.target.value.toUpperCase().replace(/[^А-ЯЁ]/g,"").slice(-1);
+    e.target.value=v;S.stations[i].task.cipher[k]=v;S.stations[i].task.lastBad=[];save();}
+});
+function checkRiddle(i){
+  const inp=document.getElementById("riddleInput");if(!inp)return;
+  const d=STATIONS[i],st=S.stations[i],v=norm(inp.value),fb=document.getElementById("riddleFb");
+  if(!v){if(fb){fb.textContent="Введи фамилию героя.";fb.className="feedback bad";}return;}
+  if(d.riddle.answers.some(a=>v.includes(a))){st.riddle.solved=true;save();sfx("ok");toast("Верно! Станция открыта","ok");rerender(i);}
+  else{st.riddle.mistakes++;save();sfx("bad");
+    if(fb){fb.textContent="Не то. Перечитай загадку или возьми подсказку.";fb.className="feedback bad";}
+    inp.classList.add("err");setTimeout(()=>inp.classList.remove("err"),400);}
+}
+function quizAnswer(i,qi,oi){
+  const d=STATIONS[i],st=S.stations[i],q=d.quiz[qi],s=st.quiz[qi];
+  if(s.solved||s.wrong.includes(oi))return;
+  s.attempts++;
+  if(oi===q.correct){s.solved=true;save();sfx("ok");rerender(i);
+    if(st.quiz.every(x=>x.solved))toast("Все вопросы верны — задание открыто!","ok");}
+  else{s.wrong.push(oi);save();sfx("bad");toast("Неверно — попробуй другой вариант","bad");rerender(i);}
+}
+function orderPick(i,pos,el){
+  const d=STATIONS[i],st=S.stations[i];if(st.task.done)return;
+  if(pos===st.task.placed.length){
+    st.task.placed.push(pos);
+    if(st.task.placed.length===d.task.items.length){st.task.done=true;sfx("key");toast("Задание выполнено!","ok");}else sfx("ok");
+    save();rerender(i);
+  }else{st.task.mistakes++;save();sfx("bad");el.classList.add("err");setTimeout(()=>el.classList.remove("err"),400);rerender(i);}
+}
+function matchLeft(i,p){
+  const st=S.stations[i];if(st.task.done||st.task.pairsSolved[p])return;
+  st.task.selLeft=(st.task.selLeft===p?null:p);save();sfx("click");rerender(i);
+}
+function matchRight(i,p){
+  const d=STATIONS[i],st=S.stations[i];
+  if(st.task.done||st.task.pairsSolved[p])return;
+  if(st.task.selLeft===null){toast("Сначала выбери число слева","bad");sfx("click");return;}
+  const L=st.task.selLeft;
+  if(L===p){
+    st.task.pairsSolved[p]=true;
+    if(!st.task.links.includes(p))st.task.links.push(p);
+    st.task.selLeft=null;
+    if(st.task.links.length===d.task.pairs.length){st.task.done=true;save();sfx("key");toast("Все связи верны — донесение составлено!","ok");}
+    else{save();sfx("ok");toast("Связь принята: "+d.task.pairs[p].left+" — "+d.task.pairs[p].right,"ok");}
+    rerender(i);
+  }else{
+    st.task.mistakes++;st.task.selLeft=null;save();sfx("bad");
+    toast("Число "+d.task.pairs[L].left+" не соответствует этому факту","bad");rerender(i);
+  }
+}
+function matchUndo(i,p){
+  const d=STATIONS[i],st=S.stations[i];
+  if(st.keyClaimed||!st.task.pairsSolved[p])return;
+  delete st.task.pairsSolved[p];
+  st.task.links=st.task.links.filter(k=>k!==p);
+  st.task.selLeft=null;st.task.done=false;
+  if(st.stage>4)st.stage=4;
+  save();sfx("undo");toast("Связь «"+d.task.pairs[p].left+"» отменена — соедини заново");rerender(i);
+}
+function matchReset(i){
+  const st=S.stations[i];if(st.keyClaimed||!st.task.links.length)return;
+  st.task.pairsSolved={};st.task.links=[];st.task.selLeft=null;st.task.done=false;
+  if(st.stage>4)st.stage=4;
+  save();sfx("undo");toast("Все связи сброшены");rerender(i);
+}
+function choiceToggle(i,o){
+  const st=S.stations[i];if(st.task.done)return;
+  const k=st.task.selected.indexOf(o);
+  if(k>=0)st.task.selected.splice(k,1);
+  else{if(st.task.selected.length>=3){toast("Можно выбрать только три решения","bad");return;}st.task.selected.push(o);}
+  st.task.lastBad=[];save();sfx("click");rerender(i);
+}
+function choiceCheck(i){
+  const d=STATIONS[i],st=S.stations[i];
+  const correct=d.task.options.map((o,k)=>o.ok?k:-1).filter(k=>k>=0);
+  if(st.task.selected.length===3&&correct.every(k=>st.task.selected.includes(k))){
+    st.task.done=true;st.task.lastBad=[];save();sfx("key");toast("Верные решения приняты!","ok");rerender(i);
+  }else{st.task.mistakes++;st.task.lastBad=st.task.selected.filter(k=>!d.task.options[k].ok);save();sfx("bad");
+    toast("Есть неверные решения — подумай ещё","bad");rerender(i);}
+}
+function cipherCheck(i){
+  const d=STATIONS[i],st=S.stations[i],word=d.task.word.split(""),bad=[];
+  word.forEach((L,k)=>{if((st.task.cipher[k]||"").toUpperCase()!==L)bad.push(k);});
+  if(!bad.length){st.task.done=true;st.task.lastBad=[];save();sfx("key");toast("Шифровка прочитана: "+d.task.word+"!","ok");rerender(i);}
+  else{st.task.mistakes++;st.task.lastBad=bad;save();sfx("bad");toast("Не все буквы верны — сверься с алфавитом","bad");rerender(i);}
+}
+function keyClaim(i){
+  const st=S.stations[i];if(st.keyClaimed||!st.task.done)return;
+  st.keyClaimed=true;save();sfx("key");updateNav();
+  toast("Ключ «"+STATIONS[i].key.word+"» принят!","ok");
+  if(i<4)location.hash="#station-"+(i+2);
+  else{location.hash="#finale";setTimeout(()=>sfx("finale"),200);}
+}
+function exportCSV(){
+  const head=["Станция","Улица","Герой","Годы","1. Загадка-вход","Ответ","2. Историческая справка","3. Вопросы (верный ответ)","4. Задание","Решение задания","5. Ключ","Переход"];
+  const rows=STATIONS.map((d,i)=>[i+1,d.street,d.hero,d.years,d.riddle.text,d.riddle.label,
+    d.history.lead+" "+d.history.facts.join(" ")+" Связь с Вольском: "+d.history.volsk+" Награды: "+d.history.awards,
+    d.quiz.map(q=>q.q+" → "+q.opts[q.correct]).join(" | "),d.task.title+": "+d.task.instruction,taskSolution(d),d.key.word,d.key.text]);
+  const csv="\ufeff"+[head,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="volsk-quest-passport.csv";
+  document.body.appendChild(a);a.click();const url=a.href;a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast("Таблица квеста скачана (CSV)","ok");sfx("ok");
+}
+
+/* ============================ ФОН ============================ */
+(function(){
+  const cv=document.getElementById("sky"),ctx=cv.getContext("2d");
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W=0,H=0,stars=[],raf=null,t=0;
+  function resize(){
+    const DPR=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth;H=window.innerHeight;
+    cv.width=Math.floor(W*DPR);cv.height=Math.floor(H*DPR);cv.style.width=W+"px";cv.style.height=H+"px";
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    stars=[];const n=Math.min(150,Math.floor(W*H/9000));
+    for(let k=0;k<n;k++)stars.push({x:Math.random()*W,y:Math.random()*H*.8,r:Math.random()*1.4+.3,p:Math.random()*Math.PI*2,s:.5+Math.random()*1.5});
+  }
+  function draw(){
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#070d1f");g.addColorStop(.55,"#0e2a4a");g.addColorStop(.85,"#123a63");g.addColorStop(1,"#1b3a55");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    const dg=ctx.createRadialGradient(W*.78,H*.95,10,W*.78,H*.95,H*.7);
+    dg.addColorStop(0,"rgba(232,147,12,.16)");dg.addColorStop(1,"rgba(232,147,12,0)");
+    ctx.fillStyle=dg;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{ctx.globalAlpha=.35+.6*Math.abs(Math.sin(t*s.s+s.p));ctx.fillStyle="#dce8ff";
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});
+    ctx.globalAlpha=1;
+    for(let b=0;b<2;b++){
+      const bx=b===0?W*.12:W*.88,ang=(b===0?-1.15:-1.99)+Math.sin(t*.3+b*2)*.35,len=H*1.15;
+      const ex=bx+Math.cos(ang)*len,ey=H+Math.sin(ang)*len;
+      const bg=ctx.createLinearGradient(bx,H,ex,ey);
+      bg.addColorStop(0,"rgba(140,190,255,.14)");bg.addColorStop(1,"rgba(140,190,255,0)");
+      ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(bx,H+10);
+      ctx.lineTo(ex-Math.sin(ang)*46,ey+Math.cos(ang)*46);ctx.lineTo(ex+Math.sin(ang)*46,ey-Math.cos(ang)*46);
+      ctx.closePath();ctx.fill();
+    }
+    ctx.globalAlpha=.25;ctx.fillStyle="#3fa9f5";
+    for(let k=0;k<24;k++){const x=(k*97+t*30)%W;ctx.fillRect(x,H-14+Math.sin(t+k)*3,26,1.5);}
+    ctx.globalAlpha=1;
+  }
+  function loop(){t+=.016;draw();raf=requestAnimationFrame(loop);}
+  resize();window.addEventListener("resize",()=>{resize();if(reduced)draw();});
+  if(reduced)draw();
+  else{loop();document.addEventListener("visibilitychange",()=>{
+    if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=null;}else if(!raf)loop();});}
+})();
+
+/* ============================ REVEAL / INIT ============================ */
+let IO=null;
+function observeReveals(){
+  if(!("IntersectionObserver" in window)){document.querySelectorAll("[data-reveal]").forEach(el=>el.classList.add("in"));return;}
+  if(IO)IO.disconnect();
+  IO=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");IO.unobserve(x.target);}}),{threshold:.12});
+  document.querySelectorAll(".screen.active [data-reveal]").forEach(el=>IO.observe(el));
+}
+window.addEventListener("beforeunload",()=>{if(diplomaURL)URL.revokeObjectURL(diplomaURL);});
+if(!location.hash)location.hash="#home";
+route();
+</script>
+</body>
+</html>
